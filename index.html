@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=13"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=14"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -608,7 +608,7 @@ const DEFCAT='بروتينات';
 const MORN=['صباح الفل يا بطل','صباحو يا وحش','صباح الورد يا كبير','صباح الجمال يا غالي','يا صباح الهِمّة يا بطل'];
 const NOON=['إزيك يا بطل؟ عامل إيه النهاردة','أهلاً يا كبير','يا هلا يا غالي','منوّر يا بطل'];
 const EVE=['مساء الفل يا بطل','مسا الخير يا وحش','مساء الجمال يا غالي','منوّر يا كبير، يومك كان عامل إيه؟','مساء الورد يا بطل'];
-const QUOTES=['«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم','الـ 1300 ريال دول هنطلّعهم بالمليم، ما تقلقش','مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.','الكرش ده ليه آخر، وآخره قريب إن شاء الله','البروتين ده صاحبك، خليه جنبك طول اليوم','خطوة خطوة، والميزان هيضحكلك قريب.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.','شوية مشي بعد التمرين وهتشكرني بعدين'];
+const QUOTES=['«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم','مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.','الكرش ده ليه آخر، وآخره قريب إن شاء الله','البروتين ده صاحبك، خليه جنبك طول اليوم','خطوة خطوة، والميزان هيضحكلك قريب.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.','شوية مشي بعد التمرين وهتشكرني بعدين'];
 
 /* ---------- store ---------- */
 const S={days:{},weights:{},db:null,ready:false,favs:[],inbodyDb:{},review:null};
@@ -671,7 +671,9 @@ function renderHome(){
   const now=new Date();const h=now.getHours();
   const G=(h>=3&&h<12)?MORN:(h<17?NOON:EVE);$('#greet').textContent=G[(now.getDate()+now.getHours())%G.length];
   $('#dateLine').textContent=DAYN[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]+' · يوم '+(Math.max(1,Math.floor((new Date(todayK)-new Date(BASE.date))/864e5)+1))+' في الرحلة';
-  const di=Math.floor(new Date(todayK)/864e5);$('#quote').textContent=QUOTES[((di%QUOTES.length)+QUOTES.length)%QUOTES.length];
+  const di=Math.floor(new Date(todayK)/864e5);const Q=QUOTES.slice();
+  try{const _p=JSON.parse(localStorage.getItem('abushuaib_profile_v1')||'null');if(_p&&+_p.sub>0)Q.splice(1,0,'الـ '+(+_p.sub)+' ريال دول هنطلّعهم بالمليم، ما تقلقش')}catch(e){}
+  $('#quote').textContent=Q[((di%Q.length)+Q.length)%Q.length];
   const pk=SCHED[now.getDay()];const d=S.days[todayK];const card=$('#todayCard');
   if(pk){const P=PLANS[pk];
     card.innerHTML=`<span class="lbl">النهاردة ${DAYN[now.getDay()]}</span><h2>${d?.done?'خلّصت '+P.t+'':'تمرين '+P.t}</h2><div class="list">${P.l.map(x=>EX[x].n).slice(0,4).join(' · ')} …</div><button class="btn btn-dark btn-wide" data-go="train">${d?.done?'شوف تمرينك':'يلا نبدأ'}</button>`;
@@ -1253,6 +1255,7 @@ show('home');
       +'<p class="note">التطبيق ده بيشتغل على جهازك أنت، وبياناتك بتفضل على تليفونك وما بتتبعتش لأي حتة. عرّفنا بنفسك الأول.</p>'
       +'<div class="srow" style="grid-template-columns:1fr"><input class="inp" id="p1name" placeholder="اسمك" autocomplete="name"></div>'
       +'<div class="srow"><span class="lbl">وزنك الحالي (كجم) · اختياري</span><input class="inp num" id="p1w" type="number" step="0.1" inputmode="decimal" placeholder="80"></div>'
+      +'<div class="srow"><span class="lbl">كم قيمة اشتراكك؟ (ريال) · اختياري</span><input class="inp num" id="p1sub" type="number" inputmode="numeric" placeholder="1300"></div>'
       +'<div class="srow"><span class="lbl">هدفك</span><select class="inp" id="p1g">'
       +'<option value="cut">تنشيف وحرق دهون</option><option value="recomp">لياقة وثبات</option><option value="build">زيادة عضل</option></select></div>'
       +'<button class="btn btn-acc btn-wide" id="p1start" style="margin-top:16px">يلا نبدأ</button></div>';
@@ -1261,9 +1264,11 @@ show('home');
       var name=document.getElementById('p1name').value.trim();
       if(!name){t1('اكتب اسمك الأول');return}
       var w0=+document.getElementById('p1w').value||0;
+      var sub=+document.getElementById('p1sub').value||0;
       var g=document.getElementById('p1g').value;
       var today=new Date().toISOString().slice(0,10);
       prof={name:name,w0:w0,goal:g,daysW:4,created:today};
+      if(sub>0)prof.sub=sub;
       setP(prof);
       /* write well-formed app data with the exact existing schema so home targets fit this user */
       try{
