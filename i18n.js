@@ -15,7 +15,7 @@ var D={
 'المية':'Water','كوب':'cup','زود كوب':'Add a cup','نقص كوب':'Remove a cup','اكتب عدد الخطوات':'Enter step count',
 'يلا نبدأ':"Let's go",'عوّضه':'Make it up','فاتك تمرين':'You missed','يوم':'on','تحب تعوّضه النهاردة؟':'Make it up today?',
 'احفظ بياناتك في السحابة واشتغل من أي تليفون':'Back up your data to the cloud and work from any phone','حساب / دخول':'Account / Sign in',
-'الـ 1300 ريال دول هنطلّعهم بالمليم، ما تقلقش':"We'll squeeze out every halala of that 1300 riyals, don't worry",
+'كم قيمة اشتراكك؟ (ريال) · اختياري':'How much is your subscription? (SAR) · optional',
 'سجّل أكلك':'Log your food','ريّح يا باشا، العضلات بتكبر وإنت مرتاح. خلّي بالك من أكلك وخطواتك بس.':'Rest up, champ. Muscles grow while you recover. Just keep an eye on your food and steps.','النهاردة تمشي 30 لـ 40 دقيقة على رواقة، وخلاص كده.':'Today is a 30 to 40 minute easy walk, and that is it.',
 'مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.':"You don't have to be perfect, champ. Just don't miss.",'الكرش ده ليه آخر، وآخره قريب إن شاء الله':'This belly has an end, and it is near, God willing.','البروتين ده صاحبك، خليه جنبك طول اليوم':'Protein is your friend. Keep it by your side all day.','خطوة خطوة، والميزان هيضحكلك قريب.':'Step by step, and the scale will smile back at you soon.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.':'Whoever wakes at dawn and hits the gym is a champion no one can stop.','شوية مشي بعد التمرين وهتشكرني بعدين':'A short walk after training, and you will thank me later.','«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم':'"The strong believer is better and more beloved to Allah than the weak believer, and in both there is good" (Muslim)',
 /* workout */
@@ -114,6 +114,7 @@ var D={
 'عنوان قصير':'Short title','كرّر أكل':'Repeat the food of','أكلة':'dishes','الهدف 8 أكواب':'Goal: 8 cups'
 };
 var RULES=[
+[/^الـ ([\d,]+) ريال دول هنطلّعهم بالمليم، ما تقلقش$/,function(m){return "We'll squeeze out every halala of that "+m[1]+" riyals, don't worry";}],
 [/^تمرين (.+)$/,function(m){return 'Workout: '+(D[m[1]]||m[1]);}],
 [/^يوم (\S+)\. تحب تعوّضه النهاردة؟$/,function(m){return 'on '+(D[m[1]]||m[1])+'. Make it up today?';}],
 [/^يا ([\u0621-\u064A]{2,15})$/,function(m){return 'Hey '+m[1];}],
