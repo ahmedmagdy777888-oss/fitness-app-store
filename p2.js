@@ -7,7 +7,7 @@
   window.__p2v='gate6';
   var LSK='abushuaib_v1', PK='abushuaib_profile_v1';
   var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
-  var userId=null, uname=null, syncT=null, pullT=null, pendingU='', loginHandled=false;
+  var userId=null, uname=null, syncT=null, pullT=null, pendingU='', loginHandled=false, recoveryEmail='';
 
   function $(id){return document.getElementById(id)}
   function t1(m){var e=$('toast');if(!e)return;e.textContent=m;e.hidden=false;setTimeout(function(){e.hidden=true},2800)}
@@ -130,8 +130,10 @@
       +(isNew?'<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="p2consent" style="margin-top:3px;flex:none"><span>أوافق على تخزين بياناتي (زي الوزن وفحص InBody) في السحابة عشان تتزامن بين أجهزتي، وأقدر أمسحها في أي وقت. <a href="privacy.html" target="_blank" style="color:var(--accent)">سياسة الخصوصية</a></span></label>':'')
       +'<button class="btn btn-acc btn-wide" id="p2go" style="margin-top:16px">'+(isNew?'اعمل الحساب':'ادخل')+'</button>'
       +'<button class="btn btn-wide" id="p2swap" style="margin-top:8px">'+(isNew?'عندك حساب؟ ادخل':'جديد هنا؟ اعمل حساب')+'</button>'
+      +(isNew?'':'<button class="btn btn-ghost btn-wide" id="p2forgot" style="margin-top:8px">نسيت كلمة السر؟</button>')
       +(withCancel?'<button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:8px">لأ</button>':'');
     $('p2swap').addEventListener('click',function(){renderAuth(host,!isNew,withCancel)});
+    var fg=$('p2forgot');if(fg)fg.addEventListener('click',function(){askRecover(host,withCancel)});
     $('p2go').addEventListener('click',function(){
       var u=$('p2u').value.trim(), p=$('p2p').value;
       if(u.length<2){t1('اسم المستخدم قصير');return}
@@ -160,6 +162,48 @@
       }
     });
   }
+  /* password recovery: send a reset link to the email linked on the account */
+  function askRecover(host,withCancel){
+    host.innerHTML='<h2 style="font-size:22px;margin:0 0 2px">استرجاع كلمة السر</h2>'
+      +'<p class="note">اكتب اسم المستخدم. لو حسابك مربوط ببريد إلكتروني، هيوصلك عليه لينك تحط بيه كلمة سر جديدة.</p>'
+      +'<div class="srow" style="grid-template-columns:1fr"><input class="inp" id="p2ru" placeholder="اسم المستخدم" autocomplete="username"></div>'
+      +'<button class="btn btn-acc btn-wide" id="p2rgo" style="margin-top:16px">ابعت لينك الاسترجاع</button>'
+      +'<button class="btn btn-ghost btn-wide" id="p2rback" style="margin-top:8px">رجوع</button>';
+    $('p2rback').addEventListener('click',function(){renderAuth(host,false,withCancel)});
+    $('p2rgo').addEventListener('click',function(){
+      var u=$('p2ru').value.trim();if(u.length<2){t1('اكتب اسم المستخدم');return}
+      $('p2rgo').disabled=true;
+      fetch(window.SUPABASE_URL+'/functions/v1/recover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u})})
+        .catch(function(){})
+        .finally(function(){
+          host.innerHTML='<h2 style="font-size:22px;margin:0 0 2px">اتبعت</h2>'
+            +'<p class="note">لو اسم المستخدم ده مربوط ببريد، هيوصلك لينك الاسترجاع خلال دقائق. بص كمان على السبام.</p>'
+            +'<button class="btn btn-acc btn-wide" id="p2rback" style="margin-top:14px">تمام</button>';
+          $('p2rback').addEventListener('click',function(){renderAuth(host,false,withCancel)});
+        });
+    });
+  }
+
+  /* landing from the recovery email link: set a new password */
+  function askNewPass(){
+    var s=$('sheetIn');if(!s)return;
+    s.innerHTML='<h2 style="font-size:22px;margin:0 0 2px">كلمة سر جديدة</h2>'
+      +'<p class="note">اختار كلمة سر جديدة لحسابك (٦ حروف أو أكتر).</p>'
+      +'<div class="srow" style="grid-template-columns:1fr"><input class="inp" id="p2np" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password"></div>'
+      +'<button class="btn btn-acc btn-wide" id="p2ngo" style="margin-top:16px">احفظ وادخل</button>';
+    $('sheet').hidden=false;
+    $('p2ngo').addEventListener('click',function(){
+      var p=$('p2np').value;if(p.length<6){t1('كلمة السر لازم ٦ حروف أو أكتر');return}
+      $('p2ngo').disabled=true;
+      sb.auth.updateUser({password:p}).then(function(r){
+        $('p2ngo').disabled=false;
+        if(r.error){t1('اللينك انتهى. اطلب لينك جديد');return}
+        try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+        $('sheet').hidden=true;t1('اتغيرت كلمة السر وأنت داخل');
+      });
+    });
+  }
+
   function openAuthSheet(mode){var s=$('sheetIn');if(!s)return;renderAuth(s,mode==='new',true);$('sheet').hidden=false}
 
   function renderAuthCard(){
@@ -204,8 +248,21 @@
       w.innerHTML='<div class="spread" style="display:flex;align-items:center;gap:8px;margin-top:8px">'
         +'<span style="font-size:13.5px">سحابتك شغالة'+(uname?' · <b>'+esc(uname)+'</b>':'')+'</span>'
         +'<span style="display:flex;gap:6px"><button class="btn btn-ghost" id="p2outSet" style="padding:6px 10px;font-size:12.5px">خروج</button>'
-        +'<button class="btn btn-ghost" id="p2delSet" style="padding:6px 10px;font-size:12.5px;color:var(--warn)">مسح حسابي وبياناتي</button></span></div>';
+        +'<button class="btn btn-ghost" id="p2delSet" style="padding:6px 10px;font-size:12.5px;color:var(--warn)">مسح حسابي وبياناتي</button></span></div>'
+        +'<div style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">بريد الاسترجاع — لو نسيت كلمة السر يوصلك عليه لينك</div>'
+        +'<div class="srow" style="grid-template-columns:1fr auto"><input class="inp" id="p2remail" type="email" dir="ltr" placeholder="name@email.com" value="'+esc(recoveryEmail||'')+'">'
+        +'<button class="btn btn-acc" id="p2remsave" style="padding:8px 14px;font-size:13px;flex:none">احفظ</button></div></div>';
       $('p2outSet').addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});
+      $('p2remsave').addEventListener('click',function(){
+        var v=$('p2remail').value.trim();
+        if(v&&!/^.+@.+\..+$/.test(v)){t1('اكتب بريد صحيح أو سيبه فاضي');return}
+        $('p2remsave').disabled=true;
+        sb.auth.updateUser({data:{recovery_email:v}}).then(function(r){
+          $('p2remsave').disabled=false;
+          if(r.error){t1('ما اتحفظش. حاول تاني');return}
+          recoveryEmail=v;t1(v?'اتحفظ. لو نسيت كلمة السر هيوصلك لينك على البريد ده':'اتشال بريد الاسترجاع');
+        });
+      });
       $('p2delSet').addEventListener('click',askDelete);
     }else{
       w.innerHTML='<div class="spread" style="display:flex;align-items:center;gap:8px;margin-top:8px">'
@@ -225,6 +282,8 @@
   var _oasc=sb.auth.onAuthStateChanged||sb.auth.onAuthStateChange;
   _oasc.call(sb.auth,function(ev,session){
     userId=session&&session.user?session.user.id:null;
+    if(session&&session.user){try{recoveryEmail=(session.user.user_metadata&&session.user.user_metadata.recovery_email)||''}catch(e){}}
+    if(ev==='PASSWORD_RECOVERY'){hideGate();askNewPass();return}
     if(userId){
       hideGate();
       try{uname=localStorage.getItem('p2_uname')}catch(e){}
