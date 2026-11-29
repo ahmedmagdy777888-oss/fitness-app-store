@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=10"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=11"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -137,7 +137,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 
 /* progress */
 .chart{width:100%;height:auto;display:block;margin-top:10px}
-.chart text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--body);direction:ltr}
 .chart .grid{stroke:var(--line)}
 .chart .goal{stroke:var(--good)}
 .chart .goalt{fill:var(--good)}
@@ -956,9 +956,9 @@ function openSettings(){
   <div class="seg" style="margin-top:8px">${th('auto')}${th('light')}${th('dark')}</div>
   <h3 style="font-size:17px;margin-top:18px">اللغة / Language</h3>
   <div class="seg" style="margin-top:8px"><button data-lang="ar" aria-pressed="${(window.I18N?I18N.lang:'ar')==='ar'}">العربية</button><button data-lang="en" aria-pressed="${(window.I18N?I18N.lang:'ar')==='en'}">English</button></div>
-  <h3 style="font-size:17px;margin-top:18px">المساعد الذكي (Claude)</h3>
+  ${sample?`<h3 style="font-size:17px;margin-top:18px">المساعد الذكي (Claude)</h3>
   <p class="note">تقدير الوجبات من الصورة أو الوصف، ومراجعة الأسبوع. لو قفلته كل حاجة تانية بتشتغل عادي.</p>
-  <div class="seg" style="margin-top:8px"><button data-ai="1" aria-pressed="${SET.ai}">شغال</button><button data-ai="0" aria-pressed="${!SET.ai}">متوقف</button></div>
+  <div class="seg" style="margin-top:8px"><button data-ai="1" aria-pressed="${SET.ai}">شغال</button><button data-ai="0" aria-pressed="${!SET.ai}">متوقف</button></div>`:''}
   <h3 style="font-size:17px;margin-top:18px">الخطوات من صحة آبل (تلقائي)</h3>
   <p class="note">تليفونك يبعت عدد خطواتك لوحده مرة في اليوم من تطبيق صحة آبل، من غير ما تكتب حاجة.</p>
   <div id="stepsLink"></div>
@@ -1286,6 +1286,6 @@ show('home');
 })();
 </script>
 
-<script src="p2.js?v=10"></script>
+<script src="p2.js?v=11"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
