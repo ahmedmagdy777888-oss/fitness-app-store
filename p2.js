@@ -168,10 +168,9 @@
     var card=$('p2card');
     if(!card){card=document.createElement('div');card.id='p2card';host.parentNode.insertBefore(card,host.nextSibling)}
     if(userId){
-      card.innerHTML='<div class="card" style="padding:12px 14px"><div class="spread" style="display:flex;align-items:center;gap:8px">'
-        +'<span style="font-size:13.5px">سحابتك شغالة'+(uname?' · <b>'+esc(uname)+'</b>':'')+'</span>'
-        +'<span style="display:flex;gap:6px"><button class="btn btn-ghost" id="p2out" style="padding:6px 10px;font-size:12.5px">خروج</button></span></div></div>';
-      $('p2out').addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});
+      /* signed-in state stays in Settings only; nothing on the home screen */
+      if(card)card.remove();
+      return;
     }else{
       card.innerHTML='<div class="card" style="padding:12px 14px"><div class="spread" style="display:flex;align-items:center;gap:8px">'
         +'<span style="font-size:13.5px">احفظ بياناتك في السحابة واشتغل من أي تليفون</span>'
