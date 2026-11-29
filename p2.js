@@ -240,7 +240,8 @@
         return fetch(window.SUPABASE_URL+'/functions/v1/delete-user',{method:'POST',headers:{Authorization:'Bearer '+tok}});
       }).then(function(){
         localStorage.removeItem(LSK);localStorage.removeItem(PK);localStorage.removeItem('abushuaib_consent_at');localStorage.removeItem('p2_uname');
-        location.reload();
+        var fin=function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf('sb-')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()};
+        try{sb.auth.signOut({scope:'local'}).then(fin,fin)}catch(e){fin()}
       }).catch(function(){t1('حصلت مشكلة. حاول تاني');$('p2delYes').disabled=false});
     });
   }
