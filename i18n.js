@@ -85,6 +85,7 @@ var D={
 'Claude يبص على أرقامك الأسبوع ده (سعرات، بروتين، خطوات، تمارين، وزن) ويقترح تعديلات. مفيش حاجة بتتغير غير لما تدوس «طبّق».':'Claude looks at this week\u2019s numbers (calories, protein, steps, workouts, weight) and suggests changes. Nothing changes until you tap "Apply".',
 'اطلب المراجعة':'Request review','اطلب مراجعة جديدة':'Request a new review','طبّق':'Apply','تجاهل':'Ignore',
 'مراجعة الأسبوع الذكية محتاجة تشغيل من داخل Claude عشان تشتغل. باقي التطبيق شغال كامل من غيرها.':'The smart weekly review needs to be enabled from inside Claude to work. The rest of the app works fully without it.',
+'التطبيق ده بيشتغل على جهازك أنت، وبياناتك بتفضل على تليفونك وما بتتبعتش لأي حتة. عرّفنا بنفسك الأول.':'This app runs on your device, and your data stays on your phone and is never sent anywhere. Tell us about yourself first.','اسمك':'Your name','وزنك الحالي (كجم) · اختياري':'Current weight (kg) · optional','اكتب اسمك الأول':'Enter your name first',
 'مراجعة الأسبوع الذكية':'Smart weekly review','محتاجة تشغيل من داخل Claude عشان تشتغل. باقي التطبيق شغال كامل من غيرها.':'It needs to be enabled from inside Claude to work. The rest of the app works fully without it.',
 'سجّل أول فحص':'Log your first scan','سجّل أول فحص ليك من التقرير، والتطبيق هيقارن كل فحص باللي قبله.':'Log your first scan from the report, and the app will compare each scan with the one before it.',
 'راحة':'rest',
