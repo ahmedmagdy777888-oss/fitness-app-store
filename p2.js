@@ -173,7 +173,7 @@
     $('p2rgo').addEventListener('click',function(){
       var u=$('p2ru').value.trim();if(u.length<2){t1('اكتب اسم المستخدم');return}
       $('p2rgo').disabled=true;
-      fetch(window.SUPABASE_URL+'/functions/v1/recover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u})})
+      fetch(window.SUPABASE_URL+'/functions/v1/recover',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.SUPABASE_ANON_KEY,'Authorization':'Bearer '+window.SUPABASE_ANON_KEY},body:JSON.stringify({username:u})})
         .catch(function(){})
         .finally(function(){
           host.innerHTML='<h2 style="font-size:22px;margin:0 0 2px">اتبعت</h2>'
