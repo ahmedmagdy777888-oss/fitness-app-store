@@ -68,7 +68,7 @@
       if(r.error){t1('مشكلة في الشبكة. حاول تاني.');return}
       if(!row){
         if(localHasData()){push();t1('اترفعت بيانات الجهاز ده على حسابك');ensureProf(false)}
-        else{ensureProf(true);push()}
+        else{if(typeof window.openOnb==='function'){window.openOnb()}else{ensureProf(true);push()}}
         renderAuthCard();
         pullSteps();
         return;
@@ -76,7 +76,7 @@
       var cloudEmpty=(!row.profile||!Object.keys(row.profile).length)&&(!row.app_data||!Object.keys(row.app_data).length);
       if(cloudEmpty){
         if(localHasData()){push();t1('اترفعت بيانات الجهاز ده على حسابك');ensureProf(false)}
-        else{ensureProf(true);push()}
+        else{if(typeof window.openOnb==='function'){window.openOnb()}else{ensureProf(true);push()}}
         renderAuthCard();
         return;
       }
