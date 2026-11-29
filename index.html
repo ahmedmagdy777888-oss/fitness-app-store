@@ -1057,15 +1057,20 @@ show('home');
 </script>
 
 <script>
-/* On-device avatar only: picked from the phone, center-cropped to a square, stored in
-   localStorage under its own key (abushuaib_avatar_v1). Never leaves the device,
-   never committed to the repo, and does not touch the app data key abushuaib_v1. */
+/* Avatar: picked from the phone, center-cropped to a square, stored in localStorage
+   under its own key (abushuaib_avatar_v1) and mirrored into the profile JSON
+   (abushuaib_profile_v1 .avatar) so the cloud sync carries it to every device. */
 (function(){
-  var K='abushuaib_avatar_v1';
+  var K='abushuaib_avatar_v1', PK='abushuaib_profile_v1';
   var img=document.getElementById('avatarImg');
   var pick=document.getElementById('avatarPick');
   if(!img||!pick)return;
-  try{var s=localStorage.getItem(K);if(s)img.src=s;}catch(e){}
+  function saveProfileAvatar(d){
+    try{var p=JSON.parse(localStorage.getItem(PK)||'{}');p.avatar=d;localStorage.setItem(PK,JSON.stringify(p));}catch(e){}
+  }
+  try{var s=localStorage.getItem(K);
+    if(!s){try{s=(JSON.parse(localStorage.getItem(PK)||'{}')).avatar||''}catch(e2){}if(s)try{localStorage.setItem(K,s)}catch(e3){}}
+    if(s)img.src=s;}catch(e){}
   img.addEventListener('click',function(){pick.click();});
   pick.addEventListener('change',function(){
     var f=pick.files&&pick.files[0];if(!f)return;
@@ -1078,6 +1083,7 @@ show('home');
         c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,256,256);
         var d=c.toDataURL('image/jpeg',0.88);
         try{localStorage.setItem(K,d);}catch(e){}
+        saveProfileAvatar(d);
         img.src=d;
       }catch(e){}
       URL.revokeObjectURL(url);pick.value='';
@@ -1280,6 +1286,6 @@ show('home');
 })();
 </script>
 
-<script src="p2.js?v=4"></script>
+<script src="p2.js?v=9"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
