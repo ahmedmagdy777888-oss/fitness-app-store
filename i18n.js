@@ -16,6 +16,8 @@ var D={
 'يلا نبدأ':"Let's go",'عوّضه':'Make it up','فاتك تمرين':'You missed','يوم':'on','تحب تعوّضه النهاردة؟':'Make it up today?',
 'احفظ بياناتك في السحابة واشتغل من أي تليفون':'Back up your data to the cloud and work from any phone','حساب / دخول':'Account / Sign in',
 'الـ 1300 ريال دول هنطلّعهم بالمليم، ما تقلقش':"We'll squeeze out every halala of that 1300 riyals, don't worry",
+'سجّل أكلك':'Log your food','ريّح يا باشا، العضلات بتكبر وإنت مرتاح. خلّي بالك من أكلك وخطواتك بس.':'Rest up, champ. Muscles grow while you recover. Just keep an eye on your food and steps.','النهاردة تمشي 30 لـ 40 دقيقة على رواقة، وخلاص كده.':'Today is a 30 to 40 minute easy walk, and that is it.',
+'مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.':"You don't have to be perfect, champ. Just don't miss.",'الكرش ده ليه آخر، وآخره قريب إن شاء الله':'This belly has an end, and it is near, God willing.','البروتين ده صاحبك، خليه جنبك طول اليوم':'Protein is your friend. Keep it by your side all day.','خطوة خطوة، والميزان هيضحكلك قريب.':'Step by step, and the scale will smile back at you soon.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.':'Whoever wakes at dawn and hits the gym is a champion no one can stop.','شوية مشي بعد التمرين وهتشكرني بعدين':'A short walk after training, and you will thank me later.','«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم':'"The strong believer is better and more beloved to Allah than the weak believer, and in both there is good" (Muslim)',
 /* workout */
 'اختار التمرين':'Choose workout','علوي أ':'Upper A','علوي ب':'Upper B','سفلي أ':'Lower A','سفلي ب':'Lower B',
 'خلّصت التمرين':'Workout done','عاش يا بطل!':'Beast mode!','تمرين النهاردة متسجّل':"Today's workout is logged.",
