@@ -103,6 +103,10 @@
       if(!localStorage.getItem(PK)){
         var p={name:uname||pendingU||'بطل',w0:0,goal:'cut',daysW:4,created:new Date().toISOString().slice(0,10)};
         orig.call(localStorage,PK,JSON.stringify(p));
+        if(!localStorage.getItem(LSK)){
+          var j={days:{},weights:{},favs:[],inbody:{},review:null,settings:{kcal:2000,prot:130,steps:7000,water:8,goal:75,startKg:85,startDate:p.created,theme:'auto',ai:true}};
+          orig.call(localStorage,LSK,JSON.stringify(j));
+        }
       }
     }catch(e){}
     var ob=document.getElementById('p1onb');if(ob)ob.remove();
@@ -146,7 +150,7 @@
         localStorage.setItem('abushuaib_consent_at',new Date().toISOString());
         $('p2go').disabled=true;
         sb.auth.signUp({email:email,password:p}).then(function(r){
-          $('p2go').disabled=false;
+          var go1=$('p2go');if(go1)go1.disabled=false;
           if(r.error){t1(r.error.message&&/registered|taken|already/i.test(r.error.message)?'الاسم ده محجوز. جرّب غيره أو ادخل بيه':'ما قدرش أعمل الحساب. حاول تاني');return}
           uname=u;try{localStorage.setItem('p2_uname',u)}catch(e){}
           $('sheet').hidden=true;t1('اتعمل حسابك يا '+u);
@@ -154,7 +158,7 @@
       }else{
         $('p2go').disabled=true;
         sb.auth.signInWithPassword({email:email,password:p}).then(function(r){
-          $('p2go').disabled=false;
+          var go2=$('p2go');if(go2)go2.disabled=false;
           if(r.error){t1('اسم المستخدم أو كلمة السر غلط');return}
           uname=u;try{localStorage.setItem('p2_uname',u)}catch(e){}
           $('sheet').hidden=true;t1('أهلاً بيك يا '+u);
