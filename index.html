@@ -1557,6 +1557,12 @@ show('home');
     if(tt==='pm'||tt==='eve'){notes.push('تمرين العصر أو المساء: وقت مناسب عادة للأوزان الثقيلة. تناول وجبة قبله بساعتين تقريباً.')}
     if(tt==='night'){days.forEach(function(d){d.l.forEach(function(x){var b=over[x]||EXC[x];if(b.s>2&&x!=='cardio'&&x!=='hcardio')over[x]={s:b.s-1,r:b.r}})});notes.push('تمرين متأخر بالليل: خفّفنا مجموعة من التمارين الطويلة. خلّ الأوزان متوسطة وانهِ التمرين قبل النوم بساعتين على الأقل، والكارديو خفيف، حتى لا يتأثر نومك (راجع بطاقة النوم).')}
     if(tt==='flex'){notes.push('وقتك متغير: ثبّت وقتاً تقريبياً قدر الإمكان، فالانتظام أهم من الساعة.')}
+    try{var H=(JSON.parse(localStorage.getItem('wa_health_v1')||'null')||{}).q;var hc=(H&&H.c)||[];
+      if(hc.indexOf('htn')>=0||hc.indexOf('heart')>=0)notes.push('بحسب استبيانك الصحي (ضغط أو قلب): استأذن طبيبك قبل رفع الشدة، وتجنب الكتم والمحاولات القصوى، وتوقف فوراً عند ألم صدر أو دوخة أو ضيق نفس شديد.');
+      if(hc.indexOf('dm')>=0)notes.push('السكري: افحص السكر قبل وبعد التمرين كما يوجّهك طبيبك، وخذ معك مصدر سكر سريع.');
+      if(hc.indexOf('asth')>=0)notes.push('الربو: أحضر البخاخ وأطل الإحماء، وتجنب التمرين في الهواء البارد أو المغبّر.');
+      if(hc.indexOf('gi')>=0)notes.push('الهضم: لا تتمرن بعد وجبة كبيرة بأقل من ساعتين، وتجنب التمارين المسطحة على البطن بعد الأكل مباشرة.');
+      if(hc.indexOf('anem')>=0||hc.indexOf('thy')>=0)notes.push('إن شعرت بإرهاق غير معتاد خفف الحجم وراجع طبيبك.')}catch(e){}
     d_override(days,over);
     if(goal==='cut'){
       days.forEach(function(d){d.l.push(isHome?'hcardio':'cardio')});
@@ -1897,6 +1903,6 @@ setInterval(check,20000);
 window.waPrayCheck=check;
 })();
 </script>
-<script src="fem.js?v=1"></script><script src="p2.js?v=15"></script>
+<script src="health.js?v=1"></script><script src="fem.js?v=1"></script><script src="p2.js?v=15"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
