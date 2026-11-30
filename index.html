@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=25"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=26"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1241,6 +1241,8 @@ function openSettings(){
   <div class="seg" style="margin-top:8px">${th('auto')}${th('light')}${th('dark')}</div>
   <h3 style="font-size:17px;margin-top:18px">اللغة / Language</h3>
   <div class="seg" style="margin-top:8px"><button data-lang="ar" aria-pressed="${(window.I18N?I18N.lang:'ar')==='ar'}">العربية</button><button data-lang="en" aria-pressed="${(window.I18N?I18N.lang:'ar')==='en'}">English</button></div>
+  <h3 style="font-size:17px;margin-top:18px">اللهجة</h3>
+  <div class="seg" style="margin-top:8px"><button data-dialect="eg" aria-pressed="${(window.I18N?I18N.dialect:'eg')==='eg'}">مصري</button><button data-dialect="gulf" aria-pressed="${(window.I18N?I18N.dialect:'eg')==='gulf'}">خليجي</button><button data-dialect="msa" aria-pressed="${(window.I18N?I18N.dialect:'eg')==='msa'}">فصحى</button></div>
   ${sample?`<h3 style="font-size:17px;margin-top:18px">المساعد الذكي (Claude)</h3>
   <p class="note">تقدير الوجبات من الصورة أو الوصف، ومراجعة الأسبوع. لو قفلته كل حاجة تانية بتشتغل عادي.</p>
   <div class="seg" style="margin-top:8px"><button data-ai="1" aria-pressed="${SET.ai}">شغال</button><button data-ai="0" aria-pressed="${!SET.ai}">متوقف</button></div>`:''}
@@ -1340,6 +1342,7 @@ document.addEventListener('click',ev=>{
   if(b.id==='expBtn')return exportJson();
   if(b.id==='impBtn')return $('#impFile').click();
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
+  if(b.dataset.dialect){if(window.I18N)I18N.setDialect(b.dataset.dialect);return}
   if(b.dataset.theme){SET.theme=b.dataset.theme;applySettings();putSettings();openSettings();return}
   if(b.dataset.ai!==undefined){SET.ai=b.dataset.ai==='1';applySettings();putSettings();updateAiUi();openSettings();return}
   if(b.dataset.rmode){SET.ramadan=b.dataset.rmode;putSettings();openSettings();renderAll();return}
@@ -1559,6 +1562,8 @@ show('home');
     w.innerHTML='<div><h2 style="font-size:22px;margin:0">أهلاً بيك</h2>'
       +'<p class="note">التطبيق ده بيشتغل على جهازك أنت، وبياناتك بتفضل على تليفونك وما بتتبعتش لأي حتة. عرّفنا بنفسك الأول.</p>'
       +'<div class="srow" style="grid-template-columns:1fr"><input class="inp" id="p1name" placeholder="اسمك" autocomplete="name"></div>'
+      +'<div class="srow"><span class="lbl">بلدك</span><select class="inp" id="p1country">'
+      +'<option value="SA" selected>السعودية</option><option value="EG">مصر</option><option value="AE">الإمارات</option><option value="KW">الكويت</option><option value="QA">قطر</option><option value="BH">البحرين</option><option value="OM">عُمان</option><option value="OTHER">دولة تانية</option></select></div>'
       +'<div class="srow"><span class="lbl">وزنك الحالي (كجم) · اختياري</span><input class="inp num" id="p1w" type="number" step="0.1" inputmode="decimal" placeholder="80"></div>'
       +'<div class="srow"><span class="lbl">كم قيمة اشتراكك؟ (ريال) · اختياري</span><input class="inp num" id="p1sub" type="number" inputmode="numeric" placeholder="1300"></div>'
       +'<div class="srow"><span class="lbl">هدفك</span><select class="inp" id="p1g">'
@@ -1571,8 +1576,12 @@ show('home');
       var w0=+document.getElementById('p1w').value||0;
       var sub=+document.getElementById('p1sub').value||0;
       var g=document.getElementById('p1g').value;
+      var cc=document.getElementById('p1country').value;
+      var CD={EG:'eg',SA:'gulf',AE:'gulf',KW:'gulf',QA:'gulf',BH:'gulf',OM:'gulf'};
+      localStorage.setItem('wa_country',cc);
+      localStorage.setItem('wa_dialect',CD[cc]||'msa');
       var today=new Date().toISOString().slice(0,10);
-      prof={name:name,w0:w0,goal:g,daysW:4,created:today};
+      prof={name:name,w0:w0,goal:g,daysW:4,created:today,country:cc};
       if(sub>0)prof.sub=sub;
       setP(prof);
       /* write well-formed app data with the exact existing schema so home targets fit this user */
