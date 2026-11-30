@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=20"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=21"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,6 +287,17 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
       </div>
       <button class="btn btn-wide" id="mealGo" type="button" style="margin-top:8px">قدّر من الوصف</button>
       <div class="photo-res" id="photoRes"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:20px">قولها أو امسح الباركود</h3>
+      <p class="note" style="margin-top:4px">اتكلم أو اكتب زي «بيضتين وكوب لبن»، أو امسح باركود أي منتج معلب.</p>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <input class="inp" id="voiceTxt" type="text" lang="ar" dir="rtl" placeholder="مثال: تفاحتين وكوب لبن" enterkeyhint="send" autocomplete="off">
+        <button class="btn" id="voiceMic" type="button" aria-label="تكلم" aria-pressed="false" style="flex:none;width:52px;padding:12px 0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+        <button class="btn" id="barcodeBtn" type="button" aria-label="باركود" style="flex:none;width:52px;padding:12px 0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M7.5 5v14M10.5 5v14M13 5v14M16 5v14M20 5v14" stroke-width="1.6"/></svg></button>
+      </div>
+      <button class="btn btn-wide" id="voiceGo" type="button" style="margin-top:8px">سجّلها</button>
     </div>
 
     <div class="sec-h"><h2>أضف بسرعة</h2></div>
@@ -807,7 +818,7 @@ function openHow(id){
   s.innerHTML=`<div class="big"></div><h2>${esc(e.n)}</h2><span class="tag">${esc(e.m)}</span><span class="tag num">${e.cardio?e.r:e.s+' × '+e.r}</span>${prLine(id)?`<span class="tag num" style="color:var(--acc2,#c9a227)">🏆 ${esc(prLine(id))}</span>`:''}<h3 style="font-size:18px;margin-top:14px">الأداء الصح</h3><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="font-size:18px;margin-top:10px;color:var(--warn)">ابعد عن</h3><ul>${e.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.k?`<div class="quote" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;color:var(--warn)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span style="color:var(--fg)">${esc(e.k)}</span></div>`:''}<button class="btn btn-ghost btn-wide" style="margin-top:14px" id="closeSheet">تمام</button>`;
   s.querySelector('.big').appendChild(mkAnim(e.a,id));$('#sheet').hidden=false;
 }
-$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.id==='closeSheet')$('#sheet').hidden=true});
+$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.id==='closeSheet'){$('#sheet').hidden=true;stopScan()}});
 
 /* custom exercises */
 let cexPlan=null;
@@ -823,6 +834,76 @@ function saveCustomEx(){const n=$('#cexName').value.trim();if(!n){toast('اكت�
 let cat=DEFCAT;
 function addMeal(name,kcal,p){const d=day(todayK);d.meals=d.meals||[];d.meals.push({id:Date.now().toString(36),name,kcal:+kcal||0,p:+p||0,t:new Date().toTimeString().slice(0,5)});putDay(todayK,d);renderAll();toast('تمام، اتضافت: '+name)}
 function isFav(name){return S.favs.some(f=>f.name===name)}
+
+/* ---------- voice food logging (Arabic, on-device) ---------- */
+const ARNUM={'واحد':1,'واحدة':1,'واحده':1,'اتنين':2,'اثنين':2,'اثنين ':2,'تنين':2,'تلاتة':3,'تلاته':3,'ثلاثة':3,'ثلاثه':3,'اربعة':4,'اربعه':4,'أربعة':4,'خمسة':5,'خمسه':5,'ستة':6,'سته':6,'سبعة':7,'سبعه':7,'تمانية':8,'تمانيه':8,'ثمانية':8,'تسعة':9,'تسعه':9,'عشرة':10,'عشره':10};
+const normAr=s=>String(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function parseMealItems(txt){
+  const ntxt=' '+normAr(txt)+' ';
+  const all=[].concat(...Object.values(FOOD));
+  const cand=[];
+  all.forEach(f=>{const nm=normAr(String(f[0]).split('(')[0].trim());if(nm.length<3)return;
+    let i=ntxt.indexOf(nm);while(i>=0){cand.push({f,nm,i});i=ntxt.indexOf(nm,i+1)}});
+  cand.sort((a,b)=>b.nm.length-a.nm.length);
+  const used=[];const items=[];
+  cand.forEach(c=>{const a=c.i,b=c.i+c.nm.length;if(used.some(u=>a<u[1]&&b>u[0]))return;used.push([a,b]);
+    const before=ntxt.slice(0,c.i).trim().split(/\s+/).pop()||'';
+    let q=ARNUM[before]||(+before)||1;if(!(q>0&&q<=20))q=1;
+    items.push({name:String(c.f[0]),kcal:+c.f[1]||0,p:+c.f[2]||0,q})});
+  return items}
+function addMeals(items){const d=day(todayK);d.meals=d.meals||[];items.forEach(it=>{d.meals.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:(it.q>1?it.q+' × ':'')+it.name,kcal:Math.round(it.kcal*it.q),p:Math.round(it.p*it.q*10)/10,t:new Date().toTimeString().slice(0,5)})});putDay(todayK,d);renderAll();toast('اتضافت '+items.length+' أكلة')}
+function showVoiceParse(txt){const items=parseMealItems(txt);
+  if(!items.length){toast('مش قادر أفهم الأكلة دي. اكتبها أوضح أو أضفها يدوي');return}
+  const s=$('#sheetIn');
+  s.innerHTML=`<h2>فهمت منك:</h2><p class="note">«${esc(txt)}»</p>`+items.map(it=>`<div class="fi"><span class="nm">${it.q>1?it.q+' × ':''}${esc(it.name)}</span><span class="kc num">${fmt(it.kcal*it.q)} س · ${Math.round(it.p*it.q*10)/10} ب</span></div>`).join('')+`<button class="btn btn-acc btn-wide" id="voiceAdd" style="margin-top:12px">أضف الكل</button><button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:8px">لأ</button>`;
+  window.__voiceItems=items;$('#sheet').hidden=false}
+function startVoiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('المتصفح ده مش بيدعم الكلام. اكتب اللي أكلته');$('#voiceTxt').focus();return}
+  const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;
+  const mic=$('#voiceMic');mic.setAttribute('aria-pressed','true');toast('اتكلم دلوقتي…');
+  r.onresult=e=>{try{const t=e.results[0][0].transcript;$('#voiceTxt').value=t;showVoiceParse(t)}catch(_){}};
+  r.onend=()=>mic.setAttribute('aria-pressed','false');
+  r.onerror=()=>{mic.setAttribute('aria-pressed','false');toast('الصوت مش واضح. جرّب تاني أو اكتب')};
+  try{r.start()}catch(e){mic.setAttribute('aria-pressed','false')}}
+
+/* ---------- barcode (Open Food Facts, free) ---------- */
+let scanStream=null,scanTimer=null;
+function stopScan(){clearInterval(scanTimer);scanTimer=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+async function startScan(video){try{
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices)return false;
+  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  video.srcObject=scanStream;await video.play();
+  scanTimer=setInterval(async()=>{try{const codes=await det.detect(video);if(codes&&codes.length){const c=codes[0].rawValue;stopScan();lookupBarcode(c)}}catch(e){}},700);
+  return true}catch(e){return false}}
+function openBarcode(){const s=$('#sheetIn');
+  s.innerHTML=`<h2>باركود المنتج</h2><p class="note">وجّه الكاميرا على الباركود، أو اكتب الرقم اللي تحته.</p>
+  <video id="scanVid" style="width:100%;border-radius:12px;margin-top:8px;background:#000;max-height:220px" muted playsinline hidden></video>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="inp num" id="bcCode" inputmode="numeric" placeholder="رقم الباركود" style="flex:1"><button class="btn btn-acc" id="bcGo">بحث</button></div>
+  <button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:10px">قفل</button>`;
+  $('#sheet').hidden=false;
+  const v=$('#scanVid');startScan(v).then(ok=>{if(ok&&v.isConnected)v.hidden=false})}
+async function lookupBarcode(code){code=String(code||'').replace(/\D/g,'');if(code.length<8){toast('رقم الباركود مش مظبوط');return}
+  toast('بندور على المنتج…');
+  try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_ar,brands,nutriments');
+    const j=await r.json();
+    if(!j||j.status!==1||!j.product){toast('المنتج ده مش في قاعدة البيانات. أضفه يدوي من تحت');return}
+    const p=j.product;const n=p.nutriments||{};
+    const kcal100=Math.round(+(n['energy-kcal_100g']||0)),prot100=Math.round((+n.proteins_100g||0)*10)/10;
+    if(!kcal100){toast('مفيش بيانات سعرات للمنتج ده. أضفه يدوي');return}
+    const name=((p.product_name_ar||p.product_name||'منتج')+'').slice(0,50)+(p.brands?' — '+String(p.brands).split(',')[0]:'');
+    showBarcodeProduct({name,kcal100,prot100})
+  }catch(e){toast('مشكلة في النت. جرّب تاني')}}
+function showBarcodeProduct(p){const s=$('#sheetIn');
+  s.innerHTML=`<h2>${esc(p.name)}</h2><p class="note">لكل 100 جم: ${fmt(p.kcal100)} سعرة · ${p.prot100} جم بروتين</p>
+  <div class="srow"><span class="lbl">كام جرام أكلت؟</span><input class="inp num" id="bcGrams" type="number" inputmode="numeric" value="100"></div>
+  <button class="btn btn-acc btn-wide" id="bcAdd" style="margin-top:12px">أضفها</button>
+  <button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:8px">لأ</button>`;
+  window.__bcProd=p}
+$('#voiceMic').onclick=startVoiceInput;
+$('#barcodeBtn').onclick=openBarcode;
+$('#voiceGo').onclick=()=>{const t=$('#voiceTxt').value.trim();if(!t){toast('اكتب أو قول اللي أكلته الأول');return}showVoiceParse(t)};
+$('#voiceTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('#voiceGo').click()});
 function renderFood(){
   const en=window.I18N&&I18N.lang==='en';
   const d=S.days[todayK];const t=totals(todayK);
@@ -1129,6 +1210,9 @@ document.addEventListener('click',ev=>{
   if(b.dataset.sdel){const sid=b.dataset.sdel,si=+b.dataset.i;const dd=day(todayK);if(dd.sets&&dd.sets[sid]&&dd.sets[sid][si]){dd.sets[sid][si]={w:'',r:'',d:false};putDay(todayK,dd)}renderTrain();toast('اتمسحت المجموعة');return}
   if(b.dataset.cat){cat=b.dataset.cat;return renderFood()}
   if(b.dataset.add!==undefined){let f;if(b.dataset.q){f=[].concat(...Object.values(FOOD)).find(x=>x[0]===b.dataset.q)}else{f=FOOD[cat][+b.dataset.add]}if(f)return addMeal(f[0],f[1],f[2]);return}
+  if(b.id==='voiceAdd'&&window.__voiceItems){const its=window.__voiceItems;window.__voiceItems=null;$('#sheet').hidden=true;addMeals(its);return}
+  if(b.id==='bcGo')return lookupBarcode($('#bcCode').value);
+  if(b.id==='bcAdd'&&window.__bcProd){const p=window.__bcProd;window.__bcProd=null;const g=Math.max(1,Math.min(2000,+$('#bcGrams').value||100));$('#sheet').hidden=true;addMeal(p.name+' ('+g+' جم)',Math.round(p.kcal100*g/100),Math.round(p.prot100*g/100*10)/10);return}
   if(b.dataset.rm){const d=day(todayK);d.meals=(d.meals||[]).filter(m=>m.id!==b.dataset.rm);putDay(todayK,d);return renderAll()}
   if(b.dataset&&b.dataset.portion&&photoGuess){portion=+b.dataset.portion;showGuess(photoGuess,null);return}
   if(b.id==='addGuess'&&photoGuess){const p=portion;addMeal(photoGuess.name+(p<1?' ('+PORT.find(x=>x[0]===p)[1]+')':''),Math.round(photoGuess.kcal*p),Math.round(photoGuess.protein*p*10)/10);photoGuess=null;portion=1;$('#mealTxt').value='';$('#photoRes').textContent='';return}
