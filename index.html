@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=18"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=19"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -325,6 +325,10 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
     <div class="card">
       <h3 style="font-size:20px">آخر 7 أيام</h3>
       <div class="grid2" id="p7"></div>
+    </div>
+    <div class="card">
+      <div class="spread"><h3 style="font-size:20px">حجم العضلات آخر 7 أيام</h3><button class="btn btn-acc" id="shareWeek">شارك أسبوعك</button></div>
+      <div id="muscleWrap"></div>
     </div>
   </section>
 </div>
@@ -882,8 +886,37 @@ function renderProg(){
   svg.innerHTML=g;
   let kc=0,pr=0,n=0,tr=0,stp=0,sn=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);const t=totals(k);if(t.kc){kc+=t.kc;pr+=t.p;n++}if(S.days[k]?.done)tr++;const s=+(S.days[k]?.steps||0);if(s){stp+=s;sn++}}
   $('#p7').innerHTML=`<div><small class="lbl">متوسط السعرات</small><div class="num"><b>${n?fmt(kc/n):'—'}</b></div></div><div><small class="lbl">متوسط البروتين</small><div class="num"><b>${n?fmt(pr/n):'—'}</b> جم</div></div><div><small class="lbl">أيام تمرين</small><div class="num"><b>${tr}</b></div></div><div><small class="lbl">متوسط الخطوات</small><div class="num"><b>${sn?fmt(stp/sn):'—'}</b></div></div>`;
-  renderInbody();renderReview();
+  renderMuscles();renderInbody();renderReview();
 }
+
+/* ---------- muscle volume + weekly share ---------- */
+function weekMuscle(){const m={};let tot=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const dd=S.days[dkey(d)];if(!dd||!dd.sets)continue;for(const id in dd.sets){const e=EX[id];if(!e||e.cardio)continue;const done=(dd.sets[id]||[]).filter(x=>x.d).length;if(done){const k=e.m||'تمرين خاص';m[k]=(m[k]||0)+done;tot+=done}}}return{m,tot}}
+function renderMuscles(){const w=$('#muscleWrap');if(!w)return;const r=weekMuscle(),m=r.m,tot=r.tot;const ks=Object.keys(m).sort((a,b)=>m[b]-m[a]);
+  if(!ks.length){w.innerHTML='<p class="note">لسه مفيش مجموعات متسجلة الأسبوع ده. أول مجموعة تخلّصها هتظهر هنا.</p>';return}
+  const mx=m[ks[0]];
+  w.innerHTML=ks.map(k=>`<div style="margin-top:8px"><div class="spread"><span style="font-size:14px">${esc(k)}</span><span class="num lbl">${m[k]} مجموعة</span></div><div class="bar" style="margin-top:4px"><i style="width:${Math.round(m[k]/mx*100)}%"></i></div></div>`).join('')+`<p class="note" style="margin-top:10px">المجموع: ${tot} مجموعة مكتملة</p>`}
+function weekStats(){let tr=0,sets=0,kc=0,kn=0,pr=0,st=0,sn=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);const dd=S.days[k];if(!dd)continue;if(dd.done)tr++;const t=totals(k);if(t.kc){kc+=t.kc;pr+=t.p;kn++}const s=+(dd.steps||0);if(s){st+=s;sn++}if(dd.sets)for(const id in dd.sets){const e=EX[id];if(e&&!e.cardio)sets+=(dd.sets[id]||[]).filter(x=>x.d).length}}
+  const cut=dkey(new Date(Date.now()-6*864e5));const prs=Object.values(S.prs||{}).filter(p=>p.d>=cut).length;
+  return{tr,sets,kcal:kn?Math.round(kc/kn):0,prot:kn?Math.round(pr/kn):0,steps:sn?Math.round(st/sn):0,prs}}
+function weekText(){const s=weekStats();const r=[];r.push('أسبوعي في وأعدّوا (آخر 7 أيام):');r.push(s.tr+' أيام تمرين · '+s.sets+' مجموعة مكتملة');if(s.kcal)r.push('متوسط السعرات '+fmt(s.kcal)+' · البروتين '+fmt(s.prot)+' جم');if(s.steps)r.push('متوسط الخطوات '+fmt(s.steps));if(s.prs)r.push('أرقام قياسية جديدة: '+s.prs);return r.join('\n')}
+async function shareWeek(){const s=weekStats();const txt=weekText();
+  try{await document.fonts.ready}catch(e){}
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0d443e');g.addColorStop(1,'#072421');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+  c.strokeStyle='rgba(159,217,208,.25)';c.lineWidth=3;c.strokeRect(40,40,1000,1270);
+  c.direction='rtl';c.textAlign='right';
+  c.fillStyle='#e8f6f3';c.font='bold 96px "Baloo Bhaijaan 2",sans-serif';c.fillText('وأعدّوا',980,170);
+  c.font='44px "Readex Pro",sans-serif';c.fillStyle='#9fd9d0';c.fillText('أسبوعي في التمرين · آخر 7 أيام',980,255);
+  const rows=[['أيام التمرين',String(s.tr)],['مجموعات مكتملة',String(s.sets)]];
+  if(s.kcal)rows.push(['متوسط السعرات',fmt(s.kcal)]);if(s.prot)rows.push(['متوسط البروتين',fmt(s.prot)+' جم']);if(s.steps)rows.push(['متوسط الخطوات',fmt(s.steps)]);rows.push(['أرقام قياسية جديدة',String(s.prs)]);
+  let y=430;rows.forEach(rw=>{c.font='42px "Readex Pro",sans-serif';c.fillStyle='#9fd9d0';c.fillText(rw[0],980,y);c.font='bold 64px "Baloo Bhaijaan 2",sans-serif';c.fillStyle='#ffd166';c.textAlign='left';c.fillText(rw[1],100,y);c.textAlign='right';y+=150});
+  c.font='38px "Readex Pro",sans-serif';c.fillStyle='#e8f6f3';c.fillText('﴿وَأَعِدُّوا لَهُم مَّا اسْتَطَعْتُم مِّن قُوَّةٍ﴾',980,1240);
+  const done=async b=>{if(!b){fallback();return}const f=new File([b],'wa-week.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'أسبوعي في وأعدّوا'});return}catch(e){if(e&&e.name==='AbortError')return}}
+    fallback()};
+  const fallback=async()=>{if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(txt);toast('اتنسخ ملخص الأسبوع')}catch(e){toast('المشاركة مش متاحة على الجهاز ده')}};
+  cv.toBlob(done,'image/png')}
 
 /* ---------- InBody ---------- */
 const INBODY0=[];
@@ -1080,6 +1113,7 @@ document.addEventListener('click',ev=>{
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
   if(b.dataset.theme){SET.theme=b.dataset.theme;applySettings();putSettings();openSettings();return}
   if(b.dataset.ai!==undefined){SET.ai=b.dataset.ai==='1';applySettings();putSettings();updateAiUi();openSettings();return}
+  if(b.id==='shareWeek')return shareWeek();
   if(b.id==='revGo')return genReview();
   if(b.dataset.apply!==undefined)return applyProposal(+b.dataset.apply);
   if(b.dataset.ign!==undefined)return ignoreProposal(+b.dataset.ign);
