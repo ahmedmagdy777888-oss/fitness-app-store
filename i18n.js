@@ -41,6 +41,16 @@ var D={
 'أوقات الصلاة بتتحسب على جهازك حسب موقعك، ومفيش حاجة بتتبعت. وضع رمضان بيظبط اقتراح وقت التمرين والتنبيهات.':'Prayer times are computed on your device from your location; nothing is sent anywhere. Ramadan mode adjusts workout-time suggestions and reminders.',
 'الصلاة الجاية: الفجر بكرة':'Next prayer: Fajr tomorrow','موعد تمرينك: بعد المغرب (اقتراح رمضان)':'Your workout time: after Maghrib (Ramadan suggestion)',
 '🌙 وضع رمضان شغال: الأفضل تتمرن بعد الإفطار بساعة أو قبل السحور، وخلّي المية أولوية بين الإفطار والسحور.':'🌙 Ramadan mode is on: best to train an hour after iftar or before suhoor, and make water a priority between iftar and suhoor.',
+'قولها أو امسح الباركود':'Say it or scan the barcode','اتكلم أو اكتب زي «بيضتين وكوب لبن»، أو امسح باركود أي منتج معلب.':'Speak or type, like "two eggs and a cup of milk", or scan any packaged product.',
+'مثال: تفاحتين وكوب لبن':'e.g. two apples and a cup of milk','سجّلها':'Log it','تكلم':'Speak','باركود':'Barcode','فهمت منك:':'I understood:',
+'أضف الكل':'Add all','مش قادر أفهم الأكلة دي. اكتبها أوضح أو أضفها يدوي':"Couldn't understand that. Type it more clearly or add it manually",
+'المتصفح ده مش بيدعم الكلام. اكتب اللي أكلته':"This browser doesn't support speech. Type what you ate",'اتكلم دلوقتي…':'Speak now…',
+'الصوت مش واضح. جرّب تاني أو اكتب':"Audio wasn't clear. Try again or type",'اكتب أو قول اللي أكلته الأول':'Type or say what you ate first',
+'باركود المنتج':'Product barcode','وجّه الكاميرا على الباركود، أو اكتب الرقم اللي تحته.':'Point the camera at the barcode, or type the number under it.',
+'رقم الباركود':'Barcode number','بحث':'Search','قفل':'Close','بندور على المنتج…':'Looking up the product…',
+'المنتج ده مش في قاعدة البيانات. أضفه يدوي من تحت':'Product not in the database. Add it manually below','مشكلة في النت. جرّب تاني':'Network problem. Try again',
+'رقم الباركود مش مظبوط':'Invalid barcode number','كام جرام أكلت؟':'How many grams did you eat?','أضفها':'Add it','مفيش بيانات سعرات للمنتج ده. أضفه يدوي':'No calorie data for this product. Add it manually',
+'لكل 100 جم:':'Per 100 g:','سعرة':'kcal','جم بروتين':'g protein',
 'خلّصت التمرين':'Workout done','عاش يا بطل!':'Beast mode!','تمرين النهاردة متسجّل':"Today's workout is logged.",
 'خد نفسك… المجموعة الجاية جاية':'Catch your breath… next set is coming','شرح الحركة':'How to do it',
 'كجم':'kg','عدّة':'reps','دقيقة':'min','يوم راحة':'Rest day',
@@ -142,6 +152,7 @@ var D={
 'عنوان قصير':'Short title','كرّر أكل':'Repeat the food of','أكلة':'dishes','الهدف 8 أكواب':'Goal: 8 cups'
 };
 var RULES=[
+[/^اتضافت (\d+) أكلة$/,function(m){return m[1]+' items added';}],
 [/^الصلاة الجاية: (.+) (.+)$/,function(m){return 'Next prayer: '+(D[m[1]]||m[1])+' '+m[2];}],
 [/^موعد تمرينك: (.+)$/,function(m){return 'Your workout time: '+(D[m[1]]||m[1]);}],
 [/^مكاني \((.+)\)$/,function(m){return 'My location ('+m[1]+')';}],
