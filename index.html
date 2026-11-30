@@ -1050,7 +1050,7 @@ function openSettings(){
   <button class="btn btn-acc btn-wide" id="setSave" style="margin-top:16px">حفظ الأهداف</button>
   <h3 style="font-size:17px;margin-top:18px">الصلاة ووضع رمضان</h3>
   <p class="note" style="margin-top:4px">أوقات الصلاة بتتحسب على جهازك حسب موقعك، ومفيش حاجة بتتبعت. وضع رمضان بيظبط اقتراح وقت التمرين والتنبيهات.</p>
-  <div class="seg" style="margin-top:8px"><button data-rm="auto" aria-pressed="${(SET.ramadan||'auto')==='auto'}">رمضان: تلقائي</button><button data-rm="on" aria-pressed="${SET.ramadan==='on'}">شغال</button><button data-rm="off" aria-pressed="${SET.ramadan==='off'}">متوقف</button></div>
+  <div class="seg" style="margin-top:8px"><button data-rmode="auto" aria-pressed="${(SET.ramadan||'auto')==='auto'}">رمضان: تلقائي</button><button data-rmode="on" aria-pressed="${SET.ramadan==='on'}">شغال</button><button data-rmode="off" aria-pressed="${SET.ramadan==='off'}">متوقف</button></div>
   <p class="note" style="margin-top:10px">تحب تتمرن امتى؟</p>
   <div class="seg" style="margin-top:4px;flex-wrap:wrap">${['none','fajr','dhuhr','asr','maghrib','isha'].map(k=>`<button data-slot="${k}" aria-pressed="${(SET.workSlot||'none')===k}">${{none:'من غير موعد',fajr:'بعد الفجر',dhuhr:'بعد الظهر',asr:'بعد العصر',maghrib:'بعد المغرب',isha:'بعد العشاء'}[k]}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn btn-ghost" id="prayLoc" style="flex:1">استخدم مكاني الحالي</button><button class="btn btn-ghost" id="prayDmm" style="flex:1">رجّع الدمام</button></div>
@@ -1152,7 +1152,7 @@ document.addEventListener('click',ev=>{
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
   if(b.dataset.theme){SET.theme=b.dataset.theme;applySettings();putSettings();openSettings();return}
   if(b.dataset.ai!==undefined){SET.ai=b.dataset.ai==='1';applySettings();putSettings();updateAiUi();openSettings();return}
-  if(b.dataset.rm){SET.ramadan=b.dataset.rm;putSettings();openSettings();renderAll();return}
+  if(b.dataset.rmode){SET.ramadan=b.dataset.rmode;putSettings();openSettings();renderAll();return}
   if(b.dataset.slot){SET.workSlot=b.dataset.slot;putSettings();openSettings();renderAll();return}
   if(b.id==='prayDmm'){SET.prayLat=26.3927;SET.prayLng=50.1104;SET.prayLabel='الدمام';putSettings();openSettings();renderAll();toast('رجّعنا أوقات الصلاة على الدمام');return}
   if(b.id==='prayLoc'){if(!navigator.geolocation){toast('المتصفح مش بيدعم تحديد الموقع');return}toast('بنحدد مكانك…');navigator.geolocation.getCurrentPosition(p=>{SET.prayLat=+p.coords.latitude.toFixed(4);SET.prayLng=+p.coords.longitude.toFixed(4);SET.prayLabel='مكاني ('+SET.prayLat.toFixed(2)+'، '+SET.prayLng.toFixed(2)+')';putSettings();openSettings();renderAll();toast('اتحدثت أوقات الصلاة على مكانك')},()=>toast('ما قدرناش نحدد مكانك. جرّب تاني'),{timeout:10000});return}
