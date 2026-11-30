@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=22"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=23"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1122,6 +1122,39 @@ async function genReview(){
 function applyProposal(i){const r=S.review;if(!r||!r.proposals[i])return;const c=r.proposals[i].change;SET[c.key]=c.value;applySettings();r.applied[i]=true;putSettings();renderAll();toast('اتطبّق: '+KEYLBL[c.key]+' بقت '+c.value)}
 function ignoreProposal(i){const r=S.review;if(!r)return;r.ignored[i]=true;putSettings();renderReview()}
 
+/* ---------- workout push reminder (Web Push + Supabase, free tier) ---------- */
+const VAPID_PUB='BBQ8BqFfhnZvelTIgquqkGEvxNTckkGMfGy_V07vmHwbG18s0dT9A8Si5Af6LFAC4qhRdkfSV_kJX3aHQUtKBw8';
+function b64u(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function pushOk(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&(typeof Notification!=='undefined')&&!!window.__sb}
+async function pushCur(){try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(e){return null}}
+async function pushRefresh(){const btn=$('#pushBtn'),st=$('#pushState');if(!btn)return;
+  if(!pushOk()){btn.disabled=true;if(st)st.textContent='المتصفح ده ما يدعمش التنبيهات.';return}
+  const sub=await pushCur();
+  btn.disabled=false;btn.textContent=sub?'أوقف التنبيه':'فعّل تنبيه التمرين';
+  if(st)st.textContent=sub?('شغال، بيوصلك كل يوم الساعة '+esc(SET.pushTime||'18:00')):'';
+}
+async function pushSave(sub,t){const j=sub.toJSON();const row={endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,remind_time:t||SET.pushTime||'18:00',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Riyadh',enabled:true};
+  const uid=window.p2GetUid&&window.p2GetUid();if(uid)row.user_id=uid;
+  return window.__sb.from('push_subs').upsert(row,{onConflict:'endpoint'});
+}
+async function pushSyncTime(){const sub=await pushCur();if(!sub)return;const r=await pushSave(sub,$('#pushTime')?$('#pushTime').value:null);if(r&&r.error)toast('وقت التنبيه ما اتحفظش على السحابة')}
+async function pushToggle(){const btn=$('#pushBtn');if(btn)btn.disabled=true;
+  try{
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub){const ep=sub.endpoint;await sub.unsubscribe();await window.__sb.from('push_subs').delete().eq('endpoint',ep);toast('اتوقف تنبيه التمرين');}
+    else{
+      const perm=await Notification.requestPermission();
+      if(perm!=='granted'){toast('المتصفح رفض إذن التنبيهات');pushRefresh();return}
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+      const t=($('#pushTime')&&$('#pushTime').value)||'18:00';
+      const r=await pushSave(sub,t);
+      if(r&&r.error){toast('التنبيه اتسجل على جهازك بس ما اتحفظش على السحابة')}
+      else{SET.pushTime=t;putSettings();toast('اشتغل تنبيه التمرين')}
+    }
+  }catch(e){toast('حصل خطأ في التنبيه، جرّب تاني')}
+  pushRefresh();
+}
+
 /* ---------- settings, theme, export/import, install ---------- */
 let deferredPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
@@ -1148,6 +1181,10 @@ function openSettings(){
   <div class="seg" style="margin-top:4px;flex-wrap:wrap">${['none','fajr','dhuhr','asr','maghrib','isha'].map(k=>`<button data-slot="${k}" aria-pressed="${(SET.workSlot||'none')===k}">${{none:'من غير موعد',fajr:'بعد الفجر',dhuhr:'بعد الظهر',asr:'بعد العصر',maghrib:'بعد المغرب',isha:'بعد العشاء'}[k]}</button>`).join('')}</div>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn btn-ghost" id="prayLoc" style="flex:1">استخدم مكاني الحالي</button><button class="btn btn-ghost" id="prayDmm" style="flex:1">رجّع الدمام</button></div>
   <p class="note" style="margin-top:6px">المدينة: ${esc(SET.prayLabel||'الدمام')}</p>
+  <h3 style="font-size:17px;margin-top:18px">تنبيه التمرين</h3>
+  <p class="note" style="margin-top:4px">تنبيه يومي على جهازك في الوقت اللي تختاره، حتى لو التطبيق مقفول. مفيش حساب ولا إيميل مطلوب.</p>
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="inp num" id="pushTime" type="time" value="${esc(SET.pushTime||'18:00')}" style="flex:1"><button class="btn btn-ghost" id="pushBtn" style="flex:1">فعّل تنبيه التمرين</button></div>
+  <p class="note" id="pushState" style="margin-top:6px"></p>
   <h3 style="font-size:17px;margin-top:18px">الشكل</h3>
   <div class="seg" style="margin-top:8px">${th('auto')}${th('light')}${th('dark')}</div>
   <h3 style="font-size:17px;margin-top:18px">اللغة / Language</h3>
@@ -1230,7 +1267,7 @@ document.addEventListener('click',ev=>{
   if(b.id==='addGuess'&&photoGuess){const p=portion;addMeal(photoGuess.name+(p<1?' ('+PORT.find(x=>x[0]===p)[1]+')':''),Math.round(photoGuess.kcal*p),Math.round(photoGuess.protein*p*10)/10);photoGuess=null;portion=1;$('#mealTxt').value='';$('#photoRes').textContent='';return}
   if(b.id==='stepsSave'){const v=+$('#steps').value;if(!(v>=0)){toast('اكتب رقم صحيح');return}const d=day(todayK);d.steps=v;putDay(todayK,d);renderAll();toast(v>=T.steps?'جامد! وصلت للهدف':'تمام، اتسجّلت الخطوات');return}
   if(b.id==='wSave'){const v=+$('#wIn').value;if(!(v>40&&v<250)){toast('اكتب وزنك بالكيلو، مثلاً 104.6');return}putWeight(todayK,v);$('#wIn').value='';toast('اتسجّل وزنك: '+v+' كجم');return}
-  if(b.id==='settingsBtn'){openSettings();renderStepsLink();if(window.p2RenderSettings)window.p2RenderSettings();return}
+  if(b.id==='settingsBtn'){openSettings();renderStepsLink();if(window.p2RenderSettings)window.p2RenderSettings();pushRefresh();return}
   if(b.id==='stepsNew'){SET.stepsToken=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));putSettings();renderStepsLink();toast('اتعمل مفتاح الربط');return}
   if(b.id==='stepsCopyTok'||b.id==='stepsCopyUrl'||b.id==='stepsCopyKey'){const t=b.id==='stepsCopyTok'?(SET.stepsToken||''):(b.id==='stepsCopyKey'?(window.SUPABASE_ANON_KEY||''):(window.SUPABASE_URL+'/functions/v1/steps-sync'));if(navigator.clipboard&&t)navigator.clipboard.writeText(t).then(()=>toast('اتنسخ')).catch(()=>toast('اعمل تحديد وانسخ يدوي'));return}
   if(b.id==='themeBtn')return cycleTheme();
@@ -1243,6 +1280,7 @@ document.addEventListener('click',ev=>{
   if(b.id==='inbAdd'||b.id==='inbAdd2')return openInbodySheet();
   if(b.id==='inbSave')return saveInbody();
   if(b.id==='setSave')return saveSettings();
+  if(b.id==='pushBtn'){pushToggle();return}
   if(b.id==='expBtn')return exportJson();
   if(b.id==='impBtn')return $('#impFile').click();
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
@@ -1260,6 +1298,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='foodQ')renderFood()});
 document.addEventListener('change',ev=>{if(ev.target.id==='impFile'&&ev.target.files?.[0]){importJson(ev.target.files[0]);ev.target.value=''}});
+document.addEventListener('change',ev=>{if(ev.target.id==='pushTime'){SET.pushTime=ev.target.value||'18:00';putSettings();pushSyncTime()}});
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.ex&&el.dataset.f)setField(el.dataset.ex,+el.dataset.i,el.dataset.f,el.value)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.ex&&(el.dataset.f==='w'||el.dataset.f==='r')){const st=day(todayK).sets?.[el.dataset.ex]?.[+el.dataset.i];if(st&&st.d&&st.w!==''&&!EX[el.dataset.ex].cardio&&recordPR(el.dataset.ex,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
