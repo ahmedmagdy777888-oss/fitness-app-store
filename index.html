@@ -1550,6 +1550,13 @@ show('home');
     var order=['sat','sun','mon','tue','wed','thu','fri'],chosen=(A.days||[]).filter(function(x){return WD[x]}).sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
     if(chosen.length>=n){chosen=chosen.slice(0,n);days.forEach(function(d,i){d.t='يوم '+(i+1)+' · '+d.t+' · '+WD[chosen[i]]})}
     else days.forEach(function(d,i){d.t='يوم '+(i+1)+' · '+d.t});
+    /* preferred training time shapes warm-up and volume (general guidance, not medical advice) */
+    var tt=A.time||(prof&&prof.trainTime)||'';
+    if(tt==='am'){notes.push('تمرين الصباح: الجسم أبرد وأكثر تيبساً، فخذ 8 إلى 10 دقائق إحماء ومرونة وابدأ بأوزان أخف قبل الأوزان الشغالة. اشرب ماء وكل شيئاً خفيفاً قبل التمرين إن كان ذلك يناسبك.')}
+    if(tt==='noon'){notes.push('تمرين الظهر: انتبه للحرارة في الخارج، ولا تمارس الكارديو في الشمس. اشرب ماء قبل وأثناء التمرين.')}
+    if(tt==='pm'||tt==='eve'){notes.push('تمرين العصر أو المساء: وقت مناسب عادة للأوزان الثقيلة. تناول وجبة قبله بساعتين تقريباً.')}
+    if(tt==='night'){days.forEach(function(d){d.l.forEach(function(x){var b=over[x]||EXC[x];if(b.s>2&&x!=='cardio'&&x!=='hcardio')over[x]={s:b.s-1,r:b.r}})});notes.push('تمرين متأخر بالليل: خفّفنا مجموعة من التمارين الطويلة. خلّ الأوزان متوسطة وانهِ التمرين قبل النوم بساعتين على الأقل، والكارديو خفيف، حتى لا يتأثر نومك (راجع بطاقة النوم).')}
+    if(tt==='flex'){notes.push('وقتك متغير: ثبّت وقتاً تقريبياً قدر الإمكان، فالانتظام أهم من الساعة.')}
     d_override(days,over);
     if(goal==='cut'){
       days.forEach(function(d){d.l.push(isHome?'hcardio':'cardio')});
@@ -1822,8 +1829,8 @@ function openSheet(){
 }
 function apply(d){
   try{var p=JSON.parse(localStorage.getItem(PK)||'null');if(!p)return;var a=d.a;
-    if(a.age)p.age=a.age;if(a.sex)p.sex=a.sex;if(a.goal&&/^(cut|build|recomp)$/.test(a.goal))p.goal=a.goal;else if(a.goal==='str')p.goal='build';else if(a.goal==='health')p.goal='recomp';
-    if(a.dpw)p.daysW=+a.dpw;if(a.time)p.trainTime=a.time;if(a.exp)p.exp=a.exp;if(a.w&&!p.w0)p.w0=a.w;
+    if(a.age)p.age=a.age;if(a.sex){var sx=a.sex==='f'?'female':'male';p.sex=sx;try{if(localStorage.getItem('wa_sex')!==sx){localStorage.setItem('wa_sex',sx);document.documentElement.setAttribute('data-sex',sx)}}catch(e){}}if(a.goal&&/^(cut|build|recomp)$/.test(a.goal))p.goal=a.goal;else if(a.goal==='str')p.goal='build';else if(a.goal==='health')p.goal='recomp';
+    if(a.dpw)p.daysW=+a.dpw;if(a.time)p.trainTime=a.time;if(a.time){try{var LS=JSON.parse(localStorage.getItem('abushuaib_v1')||'null');if(LS){LS.settings=LS.settings||{};if(!LS.settings.pushTime){LS.settings.pushTime={am:'06:00',noon:'12:30',pm:'16:30',eve:'18:30',night:'21:00'}[a.time]||LS.settings.pushTime;localStorage.setItem('abushuaib_v1',JSON.stringify(LS))}}}catch(e){}}if(a.exp)p.exp=a.exp;if(a.w&&!p.w0)p.w0=a.w;
     localStorage.setItem(PK,JSON.stringify(p))}catch(e){}
   try{var sl=JSON.parse(localStorage.getItem('wa_sleep_v1')||'null')||{log:{}};if(d.a.age){sl.age=d.a.age;localStorage.setItem('wa_sleep_v1',JSON.stringify(sl))}}catch(e){}
 }
