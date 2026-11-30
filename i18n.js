@@ -26,6 +26,10 @@ var D={
 'مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.':"You don't have to be perfect, champ. Just don't miss.",'الكرش ده ليه آخر، وآخره قريب إن شاء الله':'This belly has an end, and it is near, God willing.','البروتين ده صاحبك، خليه جنبك طول اليوم':'Protein is your friend. Keep it by your side all day.','خطوة خطوة، والميزان هيضحكلك قريب.':'Step by step, and the scale will smile back at you soon.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.':'Whoever wakes at dawn and hits the gym is a champion no one can stop.','شوية مشي بعد التمرين وهتشكرني بعدين':'A short walk after training, and you will thank me later.','«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم':'"The strong believer is better and more beloved to Allah than the weak believer, and in both there is good" (Muslim)',
 /* workout */
 'اختار التمرين':'Choose workout','علوي أ':'Upper A','علوي ب':'Upper B','سفلي أ':'Lower A','سفلي ب':'Lower B',
+'ضيف تمرين خاص بيك في الخطة دي':'Add your own exercise to this plan','تمرينك الخاص':'Your own exercise',
+'اسم التمرين':'Exercise name','العضلة (اختياري)':'Muscle (optional)','مجموعات':'sets','عدّات':'reps','راحة (ث)':'rest (s)',
+'ضيفه على خطة:':'Add it to a plan:','احفظ التمرين':'Save exercise','اكتب اسم التمرين':'Enter the exercise name',
+'اتشال من الخطة':'Removed from the plan','اتمسحت المجموعة':'Set cleared','امسح المجموعة':'Clear set','شيل التمرين من الخطة':'Remove exercise from plan','تمرين خاص':'Custom exercise',
 'خلّصت التمرين':'Workout done','عاش يا بطل!':'Beast mode!','تمرين النهاردة متسجّل':"Today's workout is logged.",
 'خد نفسك… المجموعة الجاية جاية':'Catch your breath… next set is coming','شرح الحركة':'How to do it',
 'كجم':'kg','عدّة':'reps','دقيقة':'min','يوم راحة':'Rest day',
@@ -127,6 +131,8 @@ var D={
 'عنوان قصير':'Short title','كرّر أكل':'Repeat the food of','أكلة':'dishes','الهدف 8 أكواب':'Goal: 8 cups'
 };
 var RULES=[
+[/^اتضاف على خطة (.+)$/,function(m){return 'Added to plan '+(D[m[1]]||m[1]);}],
+
 [/^الـ ([\d,]+) ريال دول هنطلّعهم بالمليم، ما تقلقش$/,function(m){return "We'll squeeze out every halala of that "+m[1]+" riyals, don't worry";}],
 [/^تمرين (.+)$/,function(m){return 'Workout: '+(D[m[1]]||m[1]);}],
 [/^يوم (\S+)\. تحب تعوّضه النهاردة؟$/,function(m){return 'on '+(D[m[1]]||m[1])+'. Make it up today?';}],
