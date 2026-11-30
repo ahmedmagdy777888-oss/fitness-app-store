@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=19"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=20"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +231,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
     <div class="ayah" id="ayah" role="note"><p id="ayahTx"></p></div>
     <div class="card today" id="todayCard"></div>
     <div id="missedWrap"></div>
+    <div id="prayWrap"></div>
     <div class="grid2">
       <div class="stat"><small>السعرات النهاردة</small><b class="num" id="hKcal">0</b><small id="hKcalT"></small><div class="bar" id="hKcalB"><i></i></div></div>
       <div class="stat"><small>البروتين النهاردة</small><b class="num" id="hProt">0</b><small id="hProtT">من 130 جم</small><div class="bar" id="hProtB"><i></i></div></div>
@@ -359,7 +360,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 document.documentElement.dir='rtl';document.documentElement.lang='ar';
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const DEF={kcal:2000,prot:130,steps:7000,water:8,goal:75,startKg:85,startDate:'2026-01-01',theme:'auto',ai:true};
+const DEF={kcal:2000,prot:130,steps:7000,water:8,goal:75,startKg:85,startDate:'2026-01-01',theme:'auto',ai:true,ramadan:'auto',workSlot:'none',prayLat:26.3927,prayLng:50.1104,prayLabel:'الدمام'};
 let SET=Object.assign({},DEF);
 const T={kcal:DEF.kcal,prot:DEF.prot,steps:DEF.steps};
 const BASE={date:DEF.startDate,kg:DEF.startKg,goal:DEF.goal};
@@ -615,6 +616,36 @@ const NOON=['إزيك يا بطل؟ عامل إيه النهاردة','أهلا�
 const EVE=['مساء الفل يا بطل','مسا الخير يا وحش','مساء الجمال يا غالي','منوّر يا كبير، يومك كان عامل إيه؟','مساء الورد يا بطل'];
 const QUOTES=['«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم','مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.','الكرش ده ليه آخر، وآخره قريب إن شاء الله','البروتين ده صاحبك، خليه جنبك طول اليوم','خطوة خطوة، والميزان هيضحكلك قريب.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.','شوية مشي بعد التمرين وهتشكرني بعدين'];
 
+/* ---------- prayer times (offline) ----------
+   Compact port of the PrayTimes algorithm (BSD-3, praytimes.org), Umm al-Qura-style
+   fajr angle 18.5 and isha = maghrib + 90/120 min. Runs fully on-device. */
+const D2R=Math.PI/180;
+function jdOf(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(j){const Dd=j-2451545.0;const g=357.529+0.98560028*Dd;const q=280.459+0.98564736*Dd;const L=q+1.915*Math.sin(g*D2R)+0.020*Math.sin(2*g*D2R);const e=23.439-0.00000036*Dd;const RA=Math.atan2(Math.cos(e*D2R)*Math.sin(L*D2R),Math.cos(L*D2R))/D2R/15;return{decl:Math.asin(Math.sin(e*D2R)*Math.sin(L*D2R))/D2R,eqt:q/15-RA}}
+function midDay(j,t){return 12-sunPos(j+t).eqt}
+function angleTime(ang,j,lat,t,ccw){const dc=sunPos(j+t).decl;const noon=midDay(j,t);const c=(-Math.sin(ang*D2R)-Math.sin(dc*D2R)*Math.sin(lat*D2R))/(Math.cos(dc*D2R)*Math.cos(lat*D2R));if(c<-1||c>1)return NaN;const h=Math.acos(c)/D2R/15;return noon+(ccw?-h:h)}
+function asrTime(j,lat,t){const dc=sunPos(j+t).decl;const ang=-Math.atan(1/(1+Math.tan(Math.abs(lat-dc)*D2R)))/D2R;return angleTime(ang,j,lat,t)}
+function g2h(d){const j=Math.floor(d.getTime()/864e5)+2440588;let l=j-1948440+10632;const n=Math.floor((l-1)/10631);l=l-10631*n+354;const jj=(Math.floor((10985-l)/5316))*(Math.floor((50*l)/17719))+(Math.floor(l/5670))*(Math.floor((43*l)/15238));l=l-(Math.floor((30-jj)/15))*(Math.floor((17719*jj)/50))-(Math.floor(jj/16))*(Math.floor((15238*jj)/43))+29;const hm=Math.floor((24*l)/709),hd=l-Math.floor((709*hm)/24),hy=30*n+jj-30;return[hy,hm,hd]}
+function isRamadanDate(d){return g2h(d)[1]===9}
+function isRamadan(){return SET.ramadan==='on'||(SET.ramadan!=='off'&&isRamadanDate(new Date()))}
+function prayTimes(date,lat,lng){const j=jdOf(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
+  let isha=angleTime(0.833,j,lat,18/24);const mg=isha;isha=mg+(isRamadanDate(date)?120:90)/1440*24;
+  const tz=-date.getTimezoneOffset()/60-lng/15;const f=h=>{if(isNaN(h))return null;h=(h+tz)%24;if(h<0)h+=24;let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}return[hh,mm]};
+  return{fajr:f(angleTime(18.5,j,lat,5/24,true)),dhuhr:f(midDay(j,12/24)+2/60),asr:f(asrTime(j,lat,13/24)),maghrib:f(mg),isha:f(isha)}}
+const PRAYN={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const SLOTN={fajr:'بعد الفجر',dhuhr:'بعد الظهر',asr:'بعد العصر',maghrib:'بعد المغرب',isha:'بعد العشاء'};
+function fmtT(hm){let h=hm[0],m=hm[1];const ap=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function renderPray(){const w=$('#prayWrap');if(!w)return;const now=new Date();const t=prayTimes(now,+SET.prayLat||26.3927,+SET.prayLng||50.1104);
+  const mins=hm=>hm[0]*60+hm[1];const nm=now.getHours()*60+now.getMinutes();let next=null;
+  for(const k of['fajr','dhuhr','asr','maghrib','isha']){if(t[k]&&mins(t[k])>nm){next=k;break}}
+  const ram=isRamadan();const slot=SET.workSlot||'none';
+  const rows=Object.keys(PRAYN).map(k=>`<div style="text-align:center;flex:1"><small class="lbl">${PRAYN[k]}</small><div class="num" style="${k===next?'font-weight:700;color:var(--accent)':''}">${t[k]?fmtT(t[k]):'--'}</div></div>`).join('');
+  w.innerHTML=`<div class="card"><div class="spread"><h3 style="font-size:20px">أوقات الصلاة${ram?' 🌙':''}</h3><span class="lbl">${esc(SET.prayLabel||'الدمام')}</span></div>
+  <div class="row" style="margin-top:8px;gap:4px">${rows}</div>
+  <p class="note" style="margin-top:6px">${next?'الصلاة الجاية: '+PRAYN[next]+' '+fmtT(t[next]):'الصلاة الجاية: الفجر بكرة'}</p>
+  ${slot!=='none'?`<p class="note">موعد تمرينك: ${SLOTN[slot]}</p>`:(ram?'<p class="note">موعد تمرينك: بعد المغرب (اقتراح رمضان)</p>':'')}
+  ${ram?'<p class="note">🌙 وضع رمضان شغال: الأفضل تتمرن بعد الإفطار بساعة أو قبل السحور، وخلّي المية أولوية بين الإفطار والسحور.</p>':''}</div>`}
+
 /* ---------- store ---------- */
 const S={days:{},weights:{},db:null,ready:false,favs:[],inbodyDb:{},review:null,prs:{},custom:{},planAdds:{}};
 const LS='abushuaib_v1';
@@ -685,6 +716,7 @@ function renderHome(){
   }else{
     card.innerHTML=`<span class="lbl">النهاردة ${DAYN[now.getDay()]}</span><h2>يوم راحة</h2><div class="list">${now.getDay()===4?'النهاردة تمشي 30 لـ 40 دقيقة على رواقة، وخلاص كده.':'ريّح يا باشا، العضلات بتكبر وإنت مرتاح. خلّي بالك من أكلك وخطواتك بس.'}</div><button class="btn btn-dark btn-wide" data-go="food">سجّل أكلك</button>`;
   }
+  renderPray();
   const mw=$('#missedWrap');const miss=missedWorkout();const ibDue=inbodyDue();
   let bh='';
   if(miss&&!(d?.done))bh+=`<div class="banner"><span style="flex:1">فاتك تمرين <b>${PLANS[miss.pk].t}</b> يوم ${miss.day}. تحب تعوّضه النهاردة؟</span><button class="btn btn-acc" data-mk="${miss.pk}">عوّضه</button></div>`;
@@ -1016,6 +1048,13 @@ function openSettings(){
   <div class="srow"><span class="lbl">وزن البداية (كجم)</span><input class="inp num" id="sStartKg" type="number" step="0.1" inputmode="decimal" value="${esc(BASE.kg)}"></div>
   <div class="srow"><span class="lbl">تاريخ بداية الرحلة</span><input class="inp num" id="sStartDate" type="date" value="${esc(BASE.date)}"></div>
   <button class="btn btn-acc btn-wide" id="setSave" style="margin-top:16px">حفظ الأهداف</button>
+  <h3 style="font-size:17px;margin-top:18px">الصلاة ووضع رمضان</h3>
+  <p class="note" style="margin-top:4px">أوقات الصلاة بتتحسب على جهازك حسب موقعك، ومفيش حاجة بتتبعت. وضع رمضان بيظبط اقتراح وقت التمرين والتنبيهات.</p>
+  <div class="seg" style="margin-top:8px"><button data-rm="auto" aria-pressed="${(SET.ramadan||'auto')==='auto'}">رمضان: تلقائي</button><button data-rm="on" aria-pressed="${SET.ramadan==='on'}">شغال</button><button data-rm="off" aria-pressed="${SET.ramadan==='off'}">متوقف</button></div>
+  <p class="note" style="margin-top:10px">تحب تتمرن امتى؟</p>
+  <div class="seg" style="margin-top:4px;flex-wrap:wrap">${['none','fajr','dhuhr','asr','maghrib','isha'].map(k=>`<button data-slot="${k}" aria-pressed="${(SET.workSlot||'none')===k}">${{none:'من غير موعد',fajr:'بعد الفجر',dhuhr:'بعد الظهر',asr:'بعد العصر',maghrib:'بعد المغرب',isha:'بعد العشاء'}[k]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="btn btn-ghost" id="prayLoc" style="flex:1">استخدم مكاني الحالي</button><button class="btn btn-ghost" id="prayDmm" style="flex:1">رجّع الدمام</button></div>
+  <p class="note" style="margin-top:6px">المدينة: ${esc(SET.prayLabel||'الدمام')}</p>
   <h3 style="font-size:17px;margin-top:18px">الشكل</h3>
   <div class="seg" style="margin-top:8px">${th('auto')}${th('light')}${th('dark')}</div>
   <h3 style="font-size:17px;margin-top:18px">اللغة / Language</h3>
@@ -1113,6 +1152,10 @@ document.addEventListener('click',ev=>{
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
   if(b.dataset.theme){SET.theme=b.dataset.theme;applySettings();putSettings();openSettings();return}
   if(b.dataset.ai!==undefined){SET.ai=b.dataset.ai==='1';applySettings();putSettings();updateAiUi();openSettings();return}
+  if(b.dataset.rm){SET.ramadan=b.dataset.rm;putSettings();openSettings();renderAll();return}
+  if(b.dataset.slot){SET.workSlot=b.dataset.slot;putSettings();openSettings();renderAll();return}
+  if(b.id==='prayDmm'){SET.prayLat=26.3927;SET.prayLng=50.1104;SET.prayLabel='الدمام';putSettings();openSettings();renderAll();toast('رجّعنا أوقات الصلاة على الدمام');return}
+  if(b.id==='prayLoc'){if(!navigator.geolocation){toast('المتصفح مش بيدعم تحديد الموقع');return}toast('بنحدد مكانك…');navigator.geolocation.getCurrentPosition(p=>{SET.prayLat=+p.coords.latitude.toFixed(4);SET.prayLng=+p.coords.longitude.toFixed(4);SET.prayLabel='مكاني ('+SET.prayLat.toFixed(2)+'، '+SET.prayLng.toFixed(2)+')';putSettings();openSettings();renderAll();toast('اتحدثت أوقات الصلاة على مكانك')},()=>toast('ما قدرناش نحدد مكانك. جرّب تاني'),{timeout:10000});return}
   if(b.id==='shareWeek')return shareWeek();
   if(b.id==='revGo')return genReview();
   if(b.dataset.apply!==undefined)return applyProposal(+b.dataset.apply);
