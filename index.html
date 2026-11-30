@@ -1363,6 +1363,7 @@ document.addEventListener('change',ev=>{if(ev.target.id==='pushTime'){SET.pushTi
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.ex&&el.dataset.f)setField(el.dataset.ex,+el.dataset.i,el.dataset.f,el.value)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.ex&&(el.dataset.f==='w'||el.dataset.f==='r')){const st=day(todayK).sets?.[el.dataset.ex]?.[+el.dataset.i];if(st&&st.d&&st.w!==''&&!EX[el.dataset.ex].cardio&&recordPR(el.dataset.ex,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
+window.waApp={prayTimes:(d,la,ln)=>prayTimes(d,la,ln),set:()=>SET,done:()=>!!day(todayK).done};
 show('home');
 })();
 </script>
@@ -1611,6 +1612,7 @@ show('home');
       var g=document.getElementById('p1g').value;
       var cc=document.getElementById('p1country').value;
       var CD={EG:'eg',SA:'gulf',AE:'gulf',KW:'gulf',QA:'gulf',BH:'gulf',OM:'gulf'};
+      localStorage.setItem('wa_intake_auto','1');
       localStorage.setItem('wa_country',cc);
       localStorage.setItem('wa_dialect',CD[cc]||'msa');
       var today=new Date().toISOString().slice(0,10);
@@ -1791,6 +1793,49 @@ function render(){
   else{var n=Math.min(d.step||0,STEPS-1);c.innerHTML='<h3 style="font-size:18px">'+L('عرّفنا بنفسك لنبني برنامجاً يناسبك','Tell us about you so we can fit your plan')+'</h3><p class="note" style="margin-top:2px">'+STEPS+' '+L('خطوات قصيرة، كلها اختيارية.','short steps, all optional.')+'</p><button class="btn btn-acc btn-wide" id="inOpen" style="margin-top:8px">'+(n?L('أكمل الاستبيان','Continue'):L('ابدأ الاستبيان','Start'))+'</button>';$('inOpen').onclick=openSheet}
 }
 render();
+try{if(localStorage.getItem('wa_intake_auto')==='1'){localStorage.removeItem('wa_intake_auto');if(!ld().done)setTimeout(openSheet,900)}}catch(e){}
+})();
+</script>
+<script>
+/* prayer-aware workout alert: works only while the app is open. Uses the on-device prayer calc and the location the user already chose in Settings. */
+(function(){
+var en=window.I18N&&I18N.lang==='en',OFF='wa_prayalert_off',lastTouch=0,shown={};
+var N={fajr:['الفجر','Fajr'],dhuhr:['الظهر','Dhuhr'],asr:['العصر','Asr'],maghrib:['المغرب','Maghrib'],isha:['العشاء','Isha']};
+function $(i){return document.getElementById(i)}
+var tv=$('v-train');
+if(tv)tv.addEventListener('click',function(){lastTouch=Date.now()},true);
+var tm=$('timer');
+function active(){
+  try{if(localStorage.getItem(OFF)==='1')return false;
+    if(window.waApp&&waApp.done())return false;
+    var timerOn=tm&&!tm.hidden;
+    return timerOn||(Date.now()-lastTouch<90*60000&&lastTouch>0)}catch(e){return false}
+}
+function check(){
+  if(!active())return;
+  var now=new Date(),S0=(window.waApp&&waApp.set())||{},lat=+S0.prayLat||26.3927,lng=+S0.prayLng||50.1104,t;
+  try{t=waApp.prayTimes(now,lat,lng)}catch(e){return}
+  var nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  ['fajr','dhuhr','asr','maghrib','isha'].forEach(function(k){
+    if(!t[k])return;var diff=t[k][0]*60+t[k][1]-nm;
+    var key=now.toDateString()+k;
+    if(diff>0&&diff<=10&&!shown[key]){shown[key]=1;banner(k,Math.ceil(diff))}
+  });
+}
+function banner(k,m){
+  var old=$('prayBanner');if(old)old.remove();
+  var b=document.createElement('div');b.id='prayBanner';b.setAttribute('role','alert');b.dir=en?'ltr':'rtl';
+  b.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:90;background:var(--card,#fff);color:var(--ink,#111);border:2px solid var(--accent,#2e7d32);border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:460px;margin:0 auto';
+  var txt=en?(m+' minutes left until '+N[k][1]+' prayer. Wrap up your workout.'):('باقي '+m+' دقائق على أذان '+N[k][0]+'، أنهِ تمرينك.');
+  b.innerHTML='<b style="display:block;font-size:16px">'+txt+'</b><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-acc" id="pbOk" style="flex:1;padding:8px">'+(en?'OK':'حسناً')+'</button><button class="btn btn-ghost" id="pbOff" style="flex:1;padding:8px;font-size:12.5px">'+(en?'Turn off this alert':'إيقاف هذا التنبيه')+'</button></div>';
+  document.body.appendChild(b);
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  $('pbOk').onclick=function(){b.remove()};
+  $('pbOff').onclick=function(){try{localStorage.setItem(OFF,'1')}catch(e){}b.remove()};
+  setTimeout(function(){if(b.parentNode)b.remove()},60000);
+}
+setInterval(check,20000);
+window.waPrayCheck=check;
 })();
 </script>
 <script src="p2.js?v=15"></script>
