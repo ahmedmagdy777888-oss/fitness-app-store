@@ -1388,7 +1388,7 @@ document.addEventListener('change',ev=>{if(ev.target.id==='pushTime'){SET.pushTi
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.ex&&el.dataset.f)setField(el.dataset.ex,+el.dataset.i,el.dataset.f,el.value)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.ex&&(el.dataset.f==='w'||el.dataset.f==='r')){const st=day(todayK).sets?.[el.dataset.ex]?.[+el.dataset.i];if(st&&st.d&&st.w!==''&&!EX[el.dataset.ex].cardio&&recordPR(el.dataset.ex,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
-window.waApp={prayTimes:(d,la,ln)=>prayTimes(d,la,ln),set:()=>SET,done:()=>!!day(todayK).done};
+window.waApp={prayTimes:(d,la,ln)=>prayTimes(d,la,ln),set:()=>SET,done:()=>!!day(todayK).done,addMeal:(n,k,p)=>addMeal(n,k,p)};
 show('home');
 })();
 </script>
@@ -1925,6 +1925,6 @@ setInterval(check,20000);
 window.waPrayCheck=check;
 })();
 </script>
-<script src="health.js?v=1"></script><script src="fem.js?v=1"></script><script src="p2.js?v=15"></script>
+<script src="health.js?v=1"></script><script src="menu.js?v=1"></script><script src="fem.js?v=1"></script><script src="p2.js?v=15"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
