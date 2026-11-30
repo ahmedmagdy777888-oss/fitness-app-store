@@ -1426,6 +1426,33 @@ show('home');
   window.P1={hideSeed:!!prof};
 
   var EXC={
+    hsquat:{n:'سكوات بوزن الجسم',s:3,r:'12–20'},
+    hpush:{n:'ضغط (تمرين الضغط) على الأرض أو على ركبتيك',s:3,r:'8–15'},
+    hlunge:{n:'لانجز خلفي بالتبادل',s:3,r:'10 لكل رجل'},
+    hbridge:{n:'رفع الحوض (جلوت بريدج) على الأرض',s:3,r:'15–20'},
+    hplank:{n:'بلانك على الساعدين',s:3,r:'20–45 ثانية'},
+    hstep:{n:'صعود كرسي ثابت بالتبادل',s:3,r:'10 لكل رجل'},
+    hpike:{n:'ضغط كتف بوضع الهرم (بايك)',s:3,r:'6–12'},
+    hrowt:{n:'تجديف تحت طاولة ثابتة أو بمنشفة على باب',s:3,r:'8–12'},
+    hsuper:{n:'سوبرمان على الأرض لتقوية الظهر',s:3,r:'12'},
+    hdead:{n:'ديد باغ (بطن)',s:3,r:'10 لكل جهة'},
+    hwall:{n:'جلوس على الحائط',s:3,r:'20–40 ثانية'},
+    hdip:{n:'ترايسبس على كرسي ثابت',s:3,r:'8–12'},
+    hmount:{n:'ماونتن كلايمبر بطيء',s:3,r:'20–30 ثانية'},
+    hcalf:{n:'رفع كعبين واقفاً',s:3,r:'15–25'},
+    hside:{n:'بلانك جانبي',s:2,r:'15–30 ثانية لكل جهة'},
+    dgob:{n:'جوبلت سكوات بدمبل',s:3,r:'10–15'},
+    dfloor:{n:'ضغط دمبل على الأرض',s:3,r:'8–12'},
+    drow:{n:'تجديف دمبل بذراع واحدة',s:3,r:'10–12 لكل ذراع'},
+    dshp:{n:'ضغط كتف بالدمبل واقفاً أو جالساً',s:3,r:'8–12'},
+    drdl:{n:'رومانيان ديدلفت بدمبلز',s:3,r:'10–12'},
+    dlunge:{n:'لانجز بدمبلز',s:3,r:'10 لكل رجل'},
+    dcurl:{n:'بايسبس كيرل بدمبلز',s:3,r:'10–12'},
+    dlat:{n:'رفرفة جانبية بدمبلز خفيفة',s:3,r:'12–15'},
+    dhip:{n:'هيب ثرست أرضي بدمبل على الحوض',s:3,r:'10–15'},
+    dtri:{n:'ترايسبس فوق الرأس بدمبل',s:3,r:'10–12'},
+    dcalf:{n:'رفع كعبين بدمبلز',s:3,r:'15–20'},
+    hcardio:{n:'مشي سريع أو نط حبل أو خطوات في المكان',s:1,r:'20–30 دقيقة'},
     incline:{n:'ضغط دمبل مائل بقبضة متوازية',s:3,r:'8–12'},
     pulldown:{n:'سحب ظهر (لات بول داون)',s:3,r:'10–12'},
     csrow:{n:'تجديف بالجهاز وصدرك على السند',s:3,r:'10–12'},
@@ -1480,21 +1507,37 @@ show('home');
     else{var mu=[{t:'صدر',l:['chestpress','incline','pecfly','pushdown']},{t:'ظهر',l:['pulldown','csrow','cablerow','facepull','backext']},{t:'أرجل',l:['squat','legpress','rdl','legcurl','calf']},{t:'كتف',l:['shpress','lateral','facepull','extrot','plank']},{t:'ذراعين وبطن',l:['curl','hammer','pushdown','ohtri','kneeraise']},{t:'أرجل ثانٍ',l:['hipthrust','legext','legcurl','lunge','calf']}];for(var i=0;i<n;i++)out.push(mu[i])}
     return out.map(function(d){return{t:d.t,l:d.l.slice()}});
   }
+  var HCUE={hsquat:'نزول لحد ما تقترب الفخذ من الموازي للأرض، الركبة باتجاه أصابع القدم، والظهر مستقيم.',hpush:'جسم مستقيم من الرأس للكعب. لو صعب: على الركبتين أو على الأريكة.',hlunge:'خطوة للخلف ونزول بالركبة الخلفية قرب الأرض، والجذع مستقيم.',hbridge:'ظهر على الأرض، رفع الحوض مع شد الأرداف ثانية في الأعلى.',hplank:'مرفقين تحت الكتفين، شد البطن والأرداف، تنفس طبيعي.',hstep:'كرسي ثابت جداً. الصعود بقوة الرجل الأمامية بدون دفع من الخلفية.',hpike:'وركك مرتفع كشكل الهرم، نزول الرأس بين اليدين.',hrowt:'طاولة ثقيلة وثابتة فقط. شد الصدر نحو الحافة وظهر مستقيم.',hsuper:'رفع الذراعين والرجلين قليلاً عن الأرض بحركة بطيئة وبدون ألم في أسفل الظهر.',hdead:'أسفل الظهر ملاصق للأرض، نزول ذراع ورجل متقابلين ببطء.',hwall:'ركبتين بزاوية 90 درجة، الظهر على الحائط.',hdip:'كرسي ثابت. نزول المرفقين للخلف حتى 90 درجة، بدون هبوط الكتف.',hmount:'وضع الضغط ثم سحب الركبة للصدر بالتبادل بإيقاع هادئ.',hcalf:'صعود على أطراف الأصابع ثم نزول بطيء، ويمكن الإمساك بالحائط.',hside:'جسم في خط مستقيم والمرفق تحت الكتف.',dgob:'دمبل عند الصدر ونزول سكوات بظهر مستقيم.',dfloor:'ظهر على الأرض، دفع الدمبلز لأعلى، والمرفقان ينزلان للأرض بلطف.',drow:'يد وركبة على كرسي أو سرير، سحب الدمبل نحو الخصر.',dshp:'دفع الدمبلز فوق الرأس بدون تقويس الظهر.',drdl:'ميل للأمام من الحوض مع ركبتين مرنتين وظهر مستقيم.',dlunge:'خطوة للأمام أو للخلف ونزول متحكم فيه.',dcurl:'مرفقان ثابتان على الجانبين، رفع بدون تأرجح.',dlat:'رفع الذراعين للجانبين حتى مستوى الكتف بوزن خفيف.',dhip:'ظهر العلوي على أريكة أو الأرض، الدمبل على الحوض، رفع الحوض.',dtri:'دمبل بيدين خلف الرأس، المرفقان قريبان من الأذنين.',dcalf:'دمبلز بيدين، صعود على الأصابع بتحكم.',hcardio:'بوتيرة تقدر معها على الكلام بجمل قصيرة.'};
+  function homeDays(kind,n){
+    var D=kind==='body'?
+      {fa:['hsquat','hpush','hlunge','hbridge','hplank'],fb:['hstep','hpike','hrowt','hsuper','hdead'],fc:['hwall','hdip','hmount','hcalf','hside'],
+       up:['hpush','hpike','hrowt','hdip','hsuper','hplank'],lo:['hsquat','hlunge','hbridge','hstep','hcalf','hwall'],up2:['hpush','hrowt','hpike','hdip','hdead','hside'],lo2:['hbridge','hsquat','hstep','hlunge','hcalf','hmount']}:
+      {fa:['dgob','dfloor','drow','dshp','hplank'],fb:['drdl','dlunge','dcurl','dlat','hdead'],fc:['dhip','dfloor','drow','dtri','dcalf'],
+       up:['dfloor','drow','dshp','dlat','dcurl','dtri'],lo:['dgob','drdl','dlunge','dhip','dcalf','hplank'],up2:['dshp','drow','dfloor','dtri','dcurl','hdead'],lo2:['dhip','dgob','dlunge','drdl','dcalf','hside']};
+    var T={fa:'جسم كامل أ',fb:'جسم كامل ب',fc:'جسم كامل ج',up:'علوي أ',lo:'سفلي أ',up2:'علوي ب',lo2:'سفلي ب'};
+    var seq=n<=3?['fa','fb','fc']:['up','lo','up2','lo2','up','lo'];var out=[];
+    for(var i=0;i<n;i++){var k=seq[i%seq.length];out.push({t:T[k]+' · منزل',l:D[k].slice()})}
+    return out;
+  }
   function buildProgram(goal,daysW,ib,opt){
     opt=opt||{};var A=readIntake();
     var age=+opt.age||+A.age||+(prof&&prof.age)||0;
     var n=Math.max(2,Math.min(6,+daysW||4));
     var sp=opt.split&&SPLITS[opt.split]?opt.split:autoSplit(n,A.exp);
     var fat=ib&&+ib.fatPct||0, vis=ib&&+ib.visceral||0, mus=ib&&+ib.muscle||0;
-    var days=splitDays(sp,n), notes=[], over={};
+    var place=opt.place||(A.where==='home'||A.where==='body'?A.where:'gym');
+    var isHome=place==='home'||place==='body';
+    if(isHome)sp='home';
+    var days=isHome?homeDays(place,n):splitDays(sp,n), notes=[], over={};
+    if(isHome)notes.push('برنامج منزلي'+(place==='body'?' بوزن الجسم فقط':' بدمبلز')+': لا يحتاج نادياً. الراحة بين المجموعات 60 إلى 90 ثانية، وزوّد تكرارة أو ثانيتين كل أسبوع، ولما تصبح التمارين سهلة اختر دمبلاً أثقل أو تمريناً أصعب. أي ألم حاد يعني التوقف.');
     /* injuries: local-only free text, simple keyword swaps; not medical advice */
     var inj=String(A.inj||'');
     var kn=/ركب|knee/i.test(inj), sh=/كتف|shoulder/i.test(inj), bk=/ظهر|back|disc|ديسك|فقر/i.test(inj);
     var drop={};
-    if(kn){['squat','lunge','legext','kneeraise'].forEach(function(x){drop[x]=1})}
-    if(sh){['shpress','incline','lateral'].forEach(function(x){drop[x]=1})}
-    if(bk){['rdl','squat','backext'].forEach(function(x){drop[x]=1})}
-    var swapTo={squat:'legpress',lunge:'hipthrust',legext:'legcurl',kneeraise:'plank',shpress:'chestpress',incline:'chestpress',lateral:'facepull',rdl:'hipthrust',backext:'plank'};
+    if(kn){['squat','lunge','legext','kneeraise','hsquat','hlunge','hstep','hwall','hmount','dgob','dlunge'].forEach(function(x){drop[x]=1})}
+    if(sh){['shpress','incline','lateral','hpush','hpike','hdip','hmount','dshp','dlat','dfloor','dtri'].forEach(function(x){drop[x]=1})}
+    if(bk){['rdl','squat','backext','drdl','hsuper','dgob'].forEach(function(x){drop[x]=1})}
+    var swapTo={hsquat:'hbridge',hlunge:'hbridge',hstep:'hbridge',hwall:'hplank',hmount:'hplank',dgob:'dhip',dlunge:'dhip',hpush:'hbridge',hpike:'hbridge',hdip:'hplank',dshp:'hplank',dlat:'dcurl',dfloor:'drow',dtri:'dcurl',drdl:'dhip',hsuper:'hdead',squat:'legpress',lunge:'hipthrust',legext:'legcurl',kneeraise:'plank',shpress:'chestpress',incline:'chestpress',lateral:'facepull',rdl:'hipthrust',backext:'plank'};
     days.forEach(function(d){var seen={};d.l=d.l.map(function(x){return drop[x]?swapTo[x]:x}).filter(function(x){if(seen[x])return false;seen[x]=1;return true})});
     if(kn||sh||bk)notes.push('عدّلنا بعض التمارين بحسب ما كتبته عن إصابتك. هذا ليس تشخيصاً: استشر مدربك أو طبيبك قبل أي تمرين يسبب ألماً.');
     /* session length caps the number of exercises */
@@ -1509,7 +1552,7 @@ show('home');
     else days.forEach(function(d,i){d.t='يوم '+(i+1)+' · '+d.t});
     d_override(days,over);
     if(goal==='cut'){
-      days.forEach(function(d){d.l.push('cardio')});
+      days.forEach(function(d){d.l.push(isHome?'hcardio':'cardio')});
       notes.push('الكارديو بعد كل تمرين، وخلّي خطواتك 8 آلاف أو أكتر يومياً.');
       notes.push('النزول الصحي حوالي نص لحد واحد كجم في الأسبوع. أسرع من كده بيضيّع عضل.');
     }
@@ -1521,7 +1564,7 @@ show('home');
     if(fat>=28)notes.push('نسبة الدهون عالية ('+fat+'%): الأولوية دلوقتي للتنشيف، والعضلات تكبر تحتها.');
     if(vis>=10)notes.push('الدهون الحشوية ('+vis+') أعلى من الطبيعي: الكارديو والمشي مش اختياري.');
     if(mus&&mus<30)notes.push('كتلتك العضلية ('+mus+' كجم) محتاجة بناء: التزم بالبروتين وبالتدرج في الأوزان.');
-    notes.push('نظام التمرين: '+SPLITS[sp]+' · '+n+' أيام. رتّب الأيام بحيث تبقى راحة بين الأيام المتتالية قدر الإمكان.');
+    notes.push('نظام التمرين: '+(SPLITS[sp]||'تمرين منزلي')+' · '+n+' أيام. رتّب الأيام بحيث تبقى راحة بين الأيام المتتالية قدر الإمكان.');
     return {created:new Date().toISOString().slice(0,10),goal:goal,goalLbl:GOALS[goal],daysW:n,split:sp,days:days,notes:notes,o:over};
   }
   function d_override(days,over){days.forEach(function(d){d.o=over})}
@@ -1543,7 +1586,7 @@ show('home');
       pr.notes.forEach(function(n){h+='<p class="note">'+esc(n)+'</p>'});
       pr.days.forEach(function(d){
         h+='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>'+esc(d.t)+'</b>';
-        d.l.forEach(function(x){var e=EXC[x];if(e){var ov=(pr.o&&pr.o[x])||e;h+='<div class="ibrow"><span>'+esc(e.n)+'</span><span class="num">'+ov.s+' × '+ov.r+'</span></div>'}});
+        d.l.forEach(function(x){var e=EXC[x];if(e){var ov=(pr.o&&pr.o[x])||e;h+='<div class="ibrow"><span>'+esc(e.n)+'</span><span class="num">'+ov.s+' × '+ov.r+'</span></div>'+(HCUE[x]?'<div class="note" style="margin:0 0 6px">'+esc(HCUE[x])+'</div>':'')}});
         h+='</div>';
       });
       h+='<button class="btn btn-ghost btn-wide" id="p1make" style="margin-top:10px">غيّر البرنامج</button></div>';
@@ -1563,6 +1606,7 @@ show('home');
       +'<option value="cut"'+((prof.goal==='cut')?' selected':'')+'>تنشيف وحرق دهون</option>'
       +'<option value="recomp"'+((prof.goal==='recomp')?' selected':'')+'>لياقة وثبات</option>'
       +'<option value="build"'+((prof.goal==='build')?' selected':'')+'>زيادة عضل</option></select></div>'
+      +'<div class="srow"><span class="lbl">مكان التمرين</span><select class="inp" id="p1place"><option value="">حسب استبيانك (أو النادي)</option><option value="gym">نادٍ مجهز</option><option value="home">البيت بدمبلز</option><option value="body">البيت بوزن الجسم</option></select></div>'
       +'<div class="srow"><span class="lbl">أيام التمرين بالأسبوع</span><select class="inp" id="p1days">'+[2,3,4,5,6].map(function(x){return '<option value="'+x+'"'+((prof.daysW||4)===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'
       +'<div class="srow"><span class="lbl">نظام التمرين</span><select class="inp" id="p1split"><option value="">تلقائي (حسب أيامك وخبرتك)</option>'+Object.keys(SPLITS).map(function(k){return '<option value="'+k+'"'+((cur&&cur.split===k)?' selected':'')+'>'+SPLITS[k]+'</option>'}).join('')+'</select></div>'
       +'<p class="note">تُستخدم إجاباتك في الاستبيان (العمر، أيامك، مدة الجلسة، الإصابات) إن وُجدت. معلومات عامة وليست نصيحة طبية.</p>'
@@ -1573,7 +1617,7 @@ show('home');
       var g=document.getElementById('p1goal').value;
       var d=+document.getElementById('p1days').value;
       var spv=document.getElementById('p1split').value;
-      prof.program=buildProgram(g,d,lastInbody(),{split:spv});
+      prof.program=buildProgram(g,d,lastInbody(),{split:spv,place:document.getElementById('p1place').value});
       prof.goal=g;prof.daysW=d;setP(prof);
       document.getElementById('sheet').hidden=true;
       renderProgCard();
