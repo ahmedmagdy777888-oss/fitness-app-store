@@ -1528,7 +1528,13 @@ show('home');
     else{var mu=[{t:'صدر',l:['chestpress','incline','pecfly','pushdown']},{t:'ظهر',l:['pulldown','csrow','cablerow','facepull','backext']},{t:'أرجل',l:['squat','legpress','rdl','legcurl','calf']},{t:'كتف',l:['shpress','lateral','facepull','extrot','plank']},{t:'ذراعين وبطن',l:['curl','hammer','pushdown','ohtri','kneeraise']},{t:'أرجل ثانٍ',l:['hipthrust','legext','legcurl','lunge','calf']}];for(var i=0;i<n;i++)out.push(mu[i])}
     return out.map(function(d){return{t:d.t,l:d.l.slice()}});
   }
+  /* cardio catalog: one entry per equipment and mode, so saved programs keep working after a reload */
+  var CVE={tread:['مشاية بميل 3 إلى 6%','ارفع الميل بدل السرعة إن أردت جهداً أكبر دون ضغط على الركب.'],bike:['دراجة ثابتة','مقاومة خفيفة إلى متوسطة، والمقعد على ارتفاع الحوض.'],ellip:['إليبتيكال','حركة سلسة بدون ضغط على المفاصل، والظهر مستقيم.'],row:['جهاز تجديف','الدفع بالأرجل أولاً ثم الظهر ثم الذراعين، وظهر مستقيم.'],stair:['سلم كهربائي','لا تتكئ على الحواف، ووتيرة ثابتة.'],rope:['نط الحبل','قفزات قصيرة على مقدمة القدم. تجنبه عند ألم الركبة أو الكاحل.'],swim:['سباحة','وتيرة مريحة مع راحة قصيرة بين الأطوال عند الحاجة.'],walk:['مشي سريع أو جري خفيف في الخارج','في المنطقة الحارة تجنب الظهر والعصر الحار، وفضّل الصباح الباكر أو بعد المغرب.']};
+  var CVCUE={z:'جهد مريح: تقدر على الكلام بجمل قصيرة. ',i:'فترات: بعد 5 دقائق إحماء، دقيقة جهد عالٍ ثم دقيقتان هدوء. كرر 5 إلى 6 جولات ثم 3 دقائق تهدئة. '};
+  var CVK={};Object.keys(CVE).forEach(function(q){['z','i'].forEach(function(m){var k='cv'+m+'_'+q;CVK[k]=1;EXC[k]={n:(m==='i'?'كارديو فترات: ':'كارديو مريح: ')+CVE[q][0],s:1,r:m==='i'?'15–20 دقيقة':'20–30 دقيقة'};})});
+  var CVH={};Object.keys(CVE).forEach(function(q){['z','i'].forEach(function(m){CVH['cv'+m+'_'+q]=CVCUE[m]+CVE[q][1]})});
   var HCUE={hsquat:'نزول لحد ما تقترب الفخذ من الموازي للأرض، الركبة باتجاه أصابع القدم، والظهر مستقيم.',hpush:'جسم مستقيم من الرأس للكعب. لو صعب: على الركبتين أو على الأريكة.',hlunge:'خطوة للخلف ونزول بالركبة الخلفية قرب الأرض، والجذع مستقيم.',hbridge:'ظهر على الأرض، رفع الحوض مع شد الأرداف ثانية في الأعلى.',hplank:'مرفقين تحت الكتفين، شد البطن والأرداف، تنفس طبيعي.',hstep:'كرسي ثابت جداً. الصعود بقوة الرجل الأمامية بدون دفع من الخلفية.',hpike:'وركك مرتفع كشكل الهرم، نزول الرأس بين اليدين.',hrowt:'طاولة ثقيلة وثابتة فقط. شد الصدر نحو الحافة وظهر مستقيم.',hsuper:'رفع الذراعين والرجلين قليلاً عن الأرض بحركة بطيئة وبدون ألم في أسفل الظهر.',hdead:'أسفل الظهر ملاصق للأرض، نزول ذراع ورجل متقابلين ببطء.',hwall:'ركبتين بزاوية 90 درجة، الظهر على الحائط.',hdip:'كرسي ثابت. نزول المرفقين للخلف حتى 90 درجة، بدون هبوط الكتف.',hmount:'وضع الضغط ثم سحب الركبة للصدر بالتبادل بإيقاع هادئ.',hcalf:'صعود على أطراف الأصابع ثم نزول بطيء، ويمكن الإمساك بالحائط.',hside:'جسم في خط مستقيم والمرفق تحت الكتف.',dgob:'دمبل عند الصدر ونزول سكوات بظهر مستقيم.',dfloor:'ظهر على الأرض، دفع الدمبلز لأعلى، والمرفقان ينزلان للأرض بلطف.',drow:'يد وركبة على كرسي أو سرير، سحب الدمبل نحو الخصر.',dshp:'دفع الدمبلز فوق الرأس بدون تقويس الظهر.',drdl:'ميل للأمام من الحوض مع ركبتين مرنتين وظهر مستقيم.',dlunge:'خطوة للأمام أو للخلف ونزول متحكم فيه.',dcurl:'مرفقان ثابتان على الجانبين، رفع بدون تأرجح.',dlat:'رفع الذراعين للجانبين حتى مستوى الكتف بوزن خفيف.',dhip:'ظهر العلوي على أريكة أو الأرض، الدمبل على الحوض، رفع الحوض.',dtri:'دمبل بيدين خلف الرأس، المرفقان قريبان من الأذنين.',dcalf:'دمبلز بيدين، صعود على الأصابع بتحكم.',hcardio:'بوتيرة تقدر معها على الكلام بجمل قصيرة.'};
+  Object.assign(HCUE,CVH);
   function homeDays(kind,n){
     var D=kind==='body'?
       {fa:['hsquat','hpush','hlunge','hbridge','hplank'],fb:['hstep','hpike','hrowt','hsuper','hdead'],fc:['hwall','hdip','hmount','hcalf','hside'],
@@ -1585,8 +1591,25 @@ show('home');
       if(hc.indexOf('gi')>=0)notes.push('الهضم: لا تتمرن بعد وجبة كبيرة بأقل من ساعتين، وتجنب التمارين المسطحة على البطن بعد الأكل مباشرة.');
       if(hc.indexOf('anem')>=0||hc.indexOf('thy')>=0)notes.push('إن شعرت بإرهاق غير معتاد خفف الحجم وراجع طبيبك.')}catch(e){}
     d_override(days,over);
+    /* personalised cardio: equipment you like, mode (easy or intervals), duration and heart-rate range by age, level, session length and health answers */
+    var cvN=goal==='cut'?days.length:(goal==='recomp'?Math.min(3,days.length):Math.min(2,days.length));
+    if(cvN>0){
+      var hh=[];try{hh=((JSON.parse(localStorage.getItem('wa_health_v1')||'null')||{}).q||{}).c||[]}catch(e){}
+      var heartRisk=hh.indexOf('htn')>=0||hh.indexOf('heart')>=0;
+      var pref=(A.cardio||[]).filter(function(q){return CVE[q]});
+      if(!pref.length)pref=[isHome?'walk':'tread'];
+      if(kn||age>=50)pref=pref.filter(function(q){return q!=='rope'});if(!pref.length)pref=['walk'];
+      var allowInt=A.exp&&A.exp!=='new'&&(!age||age<50)&&!heartRisk&&!kn;
+      var dur={'30':'15–20 دقيقة','45':'20–25 دقيقة','60':'25–35 دقيقة','75':'30–40 دقيقة'}[A.len]||'20–30 دقيقة';
+      if(A.exp==='new'||age>=60)dur='15–20 دقيقة';
+      var from=days.length-cvN,j=0;
+      days.forEach(function(d,i){if(i<from)return;var q=pref[j%pref.length];var m=(allowInt&&q!=='swim'&&j%3===1)?'i':'z';var k2='cv'+m+'_'+q;d.l.push(k2);over[k2]={s:1,r:m==='i'?'15–20 دقيقة':dur};j++});
+      var mx=age?220-age:0;
+      if(mx)notes.push('نبض الكارديو المريح تقريباً من '+Math.round(mx*0.6)+' إلى '+Math.round(mx*0.7)+' نبضة في الدقيقة (تقدير عام من العمر، والمقياس الأفضل أن تقدر على الكلام).');
+      if(heartRisk)notes.push('بسبب استبيانك الصحي: كارديو مريح فقط بدون فترات عالية، واستشر طبيبك.');
+      else if(!allowInt)notes.push('الكارديو هنا مريح وثابت. تضاف الفترات العالية بعد التعوّد وبدون ألم في الركب.');
+    }
     if(goal==='cut'){
-      days.forEach(function(d){d.l.push(isHome?'hcardio':'cardio')});
       notes.push('الكارديو بعد كل تمرين، وخلّي خطواتك 8 آلاف أو أكتر يومياً.');
       notes.push('النزول الصحي حوالي نص لحد واحد كجم في الأسبوع. أسرع من كده بيضيّع عضل.');
     }
