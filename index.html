@@ -807,7 +807,7 @@ function renderTrain(){
     const done=all.every(x=>x.d);const last=lastFor(id,todayK);const sug=suggestFor(id);
     const el=document.createElement('div');el.className='ex'+(done?' done':'');
     el.innerHTML=`<div class="ex-head"><button class="ex-anim" data-how="${id}" aria-label="شرح ${esc(e.n)}"></button><div style="min-width:0"><h3>${idx+1}. ${esc(e.n)}</h3><div class="meta num">${e.cardio?e.r:e.s+' × '+e.r}${e.rest?' · راحة '+e.rest+' ث':''}</div>${e.custom?`<button class="sdel" style="position:static;display:inline-grid;margin-inline-start:6px" aria-label="شيل التمرين من الخطة" data-uncus="${id}">×</button>`:''}${sug?`<div class="last num">${sug.up?'💪 ':'💡 '}${esc(sug.txt)}</div>`:(last?`<div class="last num">آخر مرة: ${last.w} كجم × ${esc(last.r||'')}</div>`:'')}<button class="how" data-how="${id}">شرح الحركة</button></div></div><div class="sets"></div>`;
-    el.querySelector('.ex-anim').appendChild(mkAnim(e.a,id));
+    el.querySelector('.ex-anim').appendChild(e.noanim?noAnim():mkAnim(e.a,id));
     const box=el.querySelector('.sets');
     all.forEach((st,i)=>{
       const r=document.createElement('div');r.className='set'+(st.d?' isdone':'');
@@ -838,7 +838,7 @@ $('#tAdd').onclick=()=>{tEnd+=15000;upd()};
 function openHow(id){
   const e=EX[id];const s=$('#sheetIn');
   s.innerHTML=`<div class="big"></div><h2>${esc(e.n)}</h2><span class="tag">${esc(e.m)}</span><span class="tag num">${e.cardio?e.r:e.s+' × '+e.r}</span>${prLine(id)?`<span class="tag num" style="color:var(--acc2,#c9a227)">🏆 ${esc(prLine(id))}</span>`:''}<h3 style="font-size:18px;margin-top:14px">الأداء الصح</h3><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="font-size:18px;margin-top:10px;color:var(--warn)">ابعد عن</h3><ul>${e.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.k?`<div class="quote" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;color:var(--warn)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span style="color:var(--fg)">${esc(e.k)}</span></div>`:''}<button class="btn btn-ghost btn-wide" style="margin-top:14px" id="closeSheet">تمام</button>`;
-  s.querySelector('.big').appendChild(mkAnim(e.a,id));$('#sheet').hidden=false;
+  s.querySelector('.big').appendChild(e.noanim?noAnim():mkAnim(e.a,id));$('#sheet').hidden=false;
 }
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.id==='closeSheet'){$('#sheet').hidden=true;stopScan()}});
 
@@ -1388,7 +1388,27 @@ document.addEventListener('change',ev=>{if(ev.target.id==='pushTime'){SET.pushTi
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.ex&&el.dataset.f)setField(el.dataset.ex,+el.dataset.i,el.dataset.f,el.value)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.ex&&(el.dataset.f==='w'||el.dataset.f==='r')){const st=day(todayK).sets?.[el.dataset.ex]?.[+el.dataset.i];if(st&&st.d&&st.w!==''&&!EX[el.dataset.ex].cardio&&recordPR(el.dataset.ex,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
-window.waApp={prayTimes:(d,la,ln)=>prayTimes(d,la,ln),set:()=>SET,done:()=>!!day(todayK).done,addMeal:(n,k,p)=>addMeal(n,k,p)};
+function noAnim(){const sv=document.createElementNS(svgNS,'svg');sv.setAttribute('viewBox','0 0 200 160');sv.setAttribute('aria-hidden','true');sv.innerHTML='<g stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"><path d="M70 80h60M60 62v36M45 70v20M140 62v36M155 70v20"/></g>';return sv}
+/* personal program drives the Train tab and the Today card: PLANS, SCHED and EX are rebuilt from it */
+function useProgram(pr,EXC,HCUE){try{
+  if(!pr||!pr.days||!pr.days.length)return;
+  const W={'السبت':6,'الأحد':0,'الاثنين':1,'الثلاثاء':2,'الأربعاء':3,'الخميس':4,'الجمعة':5};
+  const DEF={1:[2],2:[2,5],3:[2,4,6],4:[2,3,5,6],5:[6,0,2,3,5],6:[6,0,1,2,4,5]};
+  const n=pr.days.length,def=DEF[n]||DEF[4],used={},np={},ns={};
+  for(const id of new Set(pr.days.flatMap(d=>d.l))){
+    const c=EXC&&EXC[id];
+    if(!EX[id]){if(!c)continue;const cv=/^cv|^hcardio|^cardio/.test(id);
+      EX[id]={n:c.n,s:c.s,r:c.r,rest:cv?0:(/^h/.test(id)?60:90),a:'walk',m:cv?'كارديو':'تمرين منزلي',cardio:cv,noanim:true,c:[(HCUE&&HCUE[id])||'نفّذ التمرين بتحكم وبدون ألم.'],x:['أي ألم حاد يعني التوقف.']}}
+    else if(HCUE&&HCUE[id]&&/^cv/.test(id)&&!EX[id].c.length)EX[id].c=[HCUE[id]];
+    const o=pr.o&&pr.o[id];if(o&&EX[id]&&o.s&&o.r){EX[id].s=+o.s;EX[id].r=String(o.r)}
+  }
+  pr.days.forEach((d,i)=>{const k='p'+i;np[k]={t:d.t,l:d.l.filter(id=>EX[id])};
+    let dw=null;const t=String(d.t||'');for(const w in W){if(t.indexOf(w)>=0){dw=W[w];break}}
+    if(dw==null)dw=def[i%def.length];if(used[dw]){for(let j=0;j<7;j++){if(!used[j]){dw=j;break}}}used[dw]=1;ns[dw]=k});
+  for(const k in PLANS)delete PLANS[k];for(const k in SCHED)delete SCHED[k];
+  Object.assign(PLANS,np);Object.assign(SCHED,ns);plan=null;renderAll();
+}catch(e){console.warn('useProgram',e)}}
+window.waApp={prayTimes:(d,la,ln)=>prayTimes(d,la,ln),set:()=>SET,done:()=>!!day(todayK).done,addMeal:(n,k,p)=>addMeal(n,k,p),useProgram:useProgram};
 show('home');
 })();
 </script>
@@ -1747,6 +1767,7 @@ show('home');
 
   window.openOnb=openOnb;
   if(prof){patchGreet();renderProgCard()}
+  try{if(prof&&prof.program&&window.waApp&&waApp.useProgram)waApp.useProgram(prof.program,EXC,HCUE)}catch(e){}
 })();
 </script>
 
