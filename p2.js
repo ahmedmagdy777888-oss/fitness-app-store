@@ -8,7 +8,17 @@
   var LSK='abushuaib_v1', PK='abushuaib_profile_v1';
   var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
   window.__sb=sb;window.p2GetUid=function(){return userId};
-  var userId=null, uname=null, syncT=null, pullT=null, pendingU='', loginHandled=false, recoveryEmail='';
+  function loadEnt(){
+    if(!userId){ent=null;try{localStorage.removeItem('wa_ent')}catch(e){}return Promise.resolve(null)}
+    return sb.from('entitlements').select('*').eq('user_id',userId).maybeSingle().then(function(r){
+      if(!r.error){ent=r.data||null;try{localStorage.setItem('wa_ent',JSON.stringify(ent))}catch(e){}}
+      if(window.p2RenderPro){try{window.p2RenderPro()}catch(e){}}
+      return ent;
+    }).catch(function(){return null});
+  }
+  window.p2Ent=function(){return ent};
+  window.p2RefreshEnt=loadEnt;
+  var userId=null, uname=null, syncT=null, pullT=null, pendingU='', loginHandled=false, recoveryEmail='', ent=null;
 
   function $(id){return document.getElementById(id)}
   function t1(m){var e=$('toast');if(!e)return;e.textContent=m;e.hidden=false;setTimeout(function(){e.hidden=true},2800)}
@@ -288,6 +298,8 @@
   var _oasc=sb.auth.onAuthStateChanged||sb.auth.onAuthStateChange;
   _oasc.call(sb.auth,function(ev,session){
     userId=session&&session.user?session.user.id:null;
+    try{var _ce=JSON.parse(localStorage.getItem('wa_ent')||'null');ent=(_ce&&userId&&_ce.user_id===userId)?_ce:null}catch(e){}
+    if(userId)loadEnt();else ent=null;
     if(session&&session.user){try{recoveryEmail=(session.user.user_metadata&&session.user.user_metadata.recovery_email)||''}catch(e){}}
     if(ev==='PASSWORD_RECOVERY'){hideGate();askNewPass();return}
     if(userId){
