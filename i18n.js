@@ -30,6 +30,8 @@ var D={
 'اسم التمرين':'Exercise name','العضلة (اختياري)':'Muscle (optional)','مجموعات':'sets','عدّات':'reps','راحة (ث)':'rest (s)',
 'ضيفه على خطة:':'Add it to a plan:','احفظ التمرين':'Save exercise','اكتب اسم التمرين':'Enter the exercise name',
 'اتشال من الخطة':'Removed from the plan','اتمسحت المجموعة':'Set cleared','امسح المجموعة':'Clear set','شيل التمرين من الخطة':'Remove exercise from plan','تمرين خاص':'Custom exercise',
+'حجم العضلات آخر 7 أيام':'Muscle volume, last 7 days','شارك أسبوعك':'Share your week','لسه مفيش مجموعات متسجلة الأسبوع ده. أول مجموعة تخلّصها هتظهر هنا.':'No sets logged this week yet. Your first finished set will show up here.',
+'اتنسخ ملخص الأسبوع':'Week summary copied','المشاركة مش متاحة على الجهاز ده':'Sharing is not available on this device',
 'خلّصت التمرين':'Workout done','عاش يا بطل!':'Beast mode!','تمرين النهاردة متسجّل':"Today's workout is logged.",
 'خد نفسك… المجموعة الجاية جاية':'Catch your breath… next set is coming','شرح الحركة':'How to do it',
 'كجم':'kg','عدّة':'reps','دقيقة':'min','يوم راحة':'Rest day',
@@ -131,6 +133,8 @@ var D={
 'عنوان قصير':'Short title','كرّر أكل':'Repeat the food of','أكلة':'dishes','الهدف 8 أكواب':'Goal: 8 cups'
 };
 var RULES=[
+[/^(\d+) مجموعة$/,function(m){return m[1]+' sets';}],
+[/^المجموع: (\d+) مجموعة مكتملة$/,function(m){return 'Total: '+m[1]+' completed sets';}],
 [/^اتضاف على خطة (.+)$/,function(m){return 'Added to plan '+(D[m[1]]||m[1]);}],
 
 [/^الـ ([\d,]+) ريال دول هنطلّعهم بالمليم، ما تقلقش$/,function(m){return "We'll squeeze out every halala of that "+m[1]+" riyals, don't worry";}],
