@@ -1443,7 +1443,11 @@ show('home');
     hipthrust:{n:'هيب ثرست',s:3,r:'10'},
     legext:{n:'ليج إكستنشن',s:3,r:'12–15'},
     kneeraise:{n:'رفع ركب وإنت متعلق',s:3,r:'10'},
-    cardio:{n:'مشي على المشاية بميل',s:1,r:'20–30 دقيقة'}
+    cardio:{n:'مشي على المشاية بميل',s:1,r:'20–30 دقيقة'},
+    shpress:{n:'ضغط كتف بالدمبل',s:3,r:'8–12'},
+    pecfly:{n:'فلاي صدر بالكابل',s:3,r:'12–15'},
+    ohtri:{n:'ترايسبس فوق الرأس بالكابل',s:2,r:'12'},
+    backext:{n:'تمديد الظهر على الجهاز',s:2,r:'12–15'}
   };
   var GOALS={cut:'تنشيف وحرق دهون',recomp:'لياقة وثبات',build:'زيادة عضل'};
 
@@ -1456,23 +1460,49 @@ show('home');
     }catch(e){return null}
   }
 
-  function buildProgram(goal,daysW,ib){
+  var SPLITS={fb:'جسم كامل',ul:'علوي وسفلي',ppl:'دفع وسحب وأرجل',mus:'حسب العضلة'};
+  var WD={sat:'السبت',sun:'الأحد',mon:'الاثنين',tue:'الثلاثاء',wed:'الأربعاء',thu:'الخميس',fri:'الجمعة'};
+  function readIntake(){try{return (JSON.parse(localStorage.getItem('wa_intake_v1')||'null')||{}).a||{}}catch(e){return{}}}
+  function autoSplit(n,exp){if(n<=3)return 'fb';if(n===4)return exp==='new'?'fb':'ul';if(n===5)return 'ppl';return 'ppl'}
+  function splitDays(sp,n){
+    var FB=[{t:'جسم كامل أ',l:['squat','chestpress','cablerow','shpress','plank']},{t:'جسم كامل ب',l:['legpress','incline','pulldown','lateral','curl','pushdown']},{t:'جسم كامل ج',l:['rdl','neutralpd','pecfly','hammer','kneeraise','calf']}];
+    var UA={t:'علوي أ',l:['incline','pulldown','csrow','lateral','pushdown','curl','facepull']},LA={t:'سفلي أ',l:['legpress','rdl','legcurl','calf','plank']},UB={t:'علوي ب',l:['chestpress','cablerow','neutralpd','shpress','hammer','extrot','ohtri']},LB={t:'سفلي ب',l:['squat','hipthrust','legext','legcurl','calf','kneeraise']};
+    var PU={t:'دفع',l:['chestpress','incline','shpress','lateral','pushdown','ohtri']},PL={t:'سحب',l:['pulldown','csrow','cablerow','facepull','curl','hammer']},LG={t:'أرجل',l:['squat','rdl','legpress','legcurl','calf','plank']};
+    var out=[];
+    if(sp==='fb'){for(var i=0;i<n;i++)out.push(FB[i%3])}
+    else if(sp==='ul'){var ul=[UA,LA,UB,LB,UA,LA];for(var i=0;i<n;i++)out.push(ul[i])}
+    else if(sp==='ppl'){var pp=n===5?[PU,PL,LG,UA,LB]:[PU,PL,LG,PU,PL,LG];if(n<=3)pp=[PU,PL,LG];if(n===4)pp=[PU,PL,LG,UB];for(var i=0;i<n;i++)out.push(pp[i])}
+    else{var mu=[{t:'صدر',l:['chestpress','incline','pecfly','pushdown']},{t:'ظهر',l:['pulldown','csrow','cablerow','facepull','backext']},{t:'أرجل',l:['squat','legpress','rdl','legcurl','calf']},{t:'كتف',l:['shpress','lateral','facepull','extrot','plank']},{t:'ذراعين وبطن',l:['curl','hammer','pushdown','ohtri','kneeraise']},{t:'أرجل ثانٍ',l:['hipthrust','legext','legcurl','lunge','calf']}];for(var i=0;i<n;i++)out.push(mu[i])}
+    return out.map(function(d){return{t:d.t,l:d.l.slice()}});
+  }
+  function buildProgram(goal,daysW,ib,opt){
+    opt=opt||{};var A=readIntake();
+    var age=+opt.age||+A.age||+(prof&&prof.age)||0;
+    var n=Math.max(2,Math.min(6,+daysW||4));
+    var sp=opt.split&&SPLITS[opt.split]?opt.split:autoSplit(n,A.exp);
     var fat=ib&&+ib.fatPct||0, vis=ib&&+ib.visceral||0, mus=ib&&+ib.muscle||0;
-    var days=[], notes=[];
-    if(daysW===3){
-      days=[
-        {t:'يوم 1 · جسم كامل أ',l:['squat','chestpress','cablerow','lateral','plank']},
-        {t:'يوم 2 · جسم كامل ب',l:['legpress','incline','pulldown','pushdown','curl']},
-        {t:'يوم 3 · جسم كامل ج',l:['rdl','neutralpd','lateral','hammer','kneeraise']}
-      ];
-    }else{
-      days=[
-        {t:'يوم 1 · علوي أ',l:['incline','pulldown','csrow','lateral','pushdown','curl','facepull']},
-        {t:'يوم 2 · سفلي أ',l:['legpress','rdl','legcurl','calf','plank']},
-        {t:'يوم 3 · علوي ب',l:['chestpress','cablerow','neutralpd','lateral','hammer','extrot']},
-        {t:'يوم 4 · سفلي ب',l:['squat','hipthrust','legext','legcurl','calf','kneeraise']}
-      ];
-    }
+    var days=splitDays(sp,n), notes=[], over={};
+    /* injuries: local-only free text, simple keyword swaps; not medical advice */
+    var inj=String(A.inj||'');
+    var kn=/ركب|knee/i.test(inj), sh=/كتف|shoulder/i.test(inj), bk=/ظهر|back|disc|ديسك|فقر/i.test(inj);
+    var drop={};
+    if(kn){['squat','lunge','legext','kneeraise'].forEach(function(x){drop[x]=1})}
+    if(sh){['shpress','incline','lateral'].forEach(function(x){drop[x]=1})}
+    if(bk){['rdl','squat','backext'].forEach(function(x){drop[x]=1})}
+    var swapTo={squat:'legpress',lunge:'hipthrust',legext:'legcurl',kneeraise:'plank',shpress:'chestpress',incline:'chestpress',lateral:'facepull',rdl:'hipthrust',backext:'plank'};
+    days.forEach(function(d){var seen={};d.l=d.l.map(function(x){return drop[x]?swapTo[x]:x}).filter(function(x){if(seen[x])return false;seen[x]=1;return true})});
+    if(kn||sh||bk)notes.push('عدّلنا بعض التمارين بحسب ما كتبته عن إصابتك. هذا ليس تشخيصاً: استشر مدربك أو طبيبك قبل أي تمرين يسبب ألماً.');
+    /* session length caps the number of exercises */
+    var cap={'30':4,'45':5,'60':7,'75':8}[A.len]||99;
+    days.forEach(function(d){if(d.l.length>cap)d.l=d.l.slice(0,cap)});
+    /* age-aware load: more reps, fewer sets, longer warm-up for older and younger lifters */
+    if(age&&age<18){days.forEach(function(d){d.l.forEach(function(x){over[x]={s:Math.min(3,EXC[x].s),r:'10–15'}})});notes.push('تحت 18 سنة: أوزان متوسطة بتكرارات 10 إلى 15 وتحت إشراف، بدون محاولات قصوى.')}
+    if(age>=50){days.forEach(function(d){d.l.forEach(function(x){var e=EXC[x];over[x]={s:Math.max(2,e.s-(age>=60?1:0)),r:/ثانية|دقيقة/.test(e.r)?e.r:'12–15'}})});notes.push('بعد سن 50: تكرارات أعلى بأوزان أخف، إحماء 10 دقائق، وراحة أطول بين المجموعات.');if(age>=60)days.forEach(function(d){if(d.l.length>6)d.l=d.l.slice(0,6)})}
+    /* weekdays */
+    var order=['sat','sun','mon','tue','wed','thu','fri'],chosen=(A.days||[]).filter(function(x){return WD[x]}).sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
+    if(chosen.length>=n){chosen=chosen.slice(0,n);days.forEach(function(d,i){d.t='يوم '+(i+1)+' · '+d.t+' · '+WD[chosen[i]]})}
+    else days.forEach(function(d,i){d.t='يوم '+(i+1)+' · '+d.t});
+    d_override(days,over);
     if(goal==='cut'){
       days.forEach(function(d){d.l.push('cardio')});
       notes.push('الكارديو بعد كل تمرين، وخلّي خطواتك 8 آلاف أو أكتر يومياً.');
@@ -1486,9 +1516,10 @@ show('home');
     if(fat>=28)notes.push('نسبة الدهون عالية ('+fat+'%): الأولوية دلوقتي للتنشيف، والعضلات تكبر تحتها.');
     if(vis>=10)notes.push('الدهون الحشوية ('+vis+') أعلى من الطبيعي: الكارديو والمشي مش اختياري.');
     if(mus&&mus<30)notes.push('كتلتك العضلية ('+mus+' كجم) محتاجة بناء: التزم بالبروتين وبالتدرج في الأوزان.');
-    notes.push('رتّب الأيام بحيث يبقى فيه راحة بين كل يومين قدر الإمكان.');
-    return {created:new Date().toISOString().slice(0,10),goal:goal,goalLbl:GOALS[goal],daysW:daysW,days:days,notes:notes};
+    notes.push('نظام التمرين: '+SPLITS[sp]+' · '+n+' أيام. رتّب الأيام بحيث تبقى راحة بين الأيام المتتالية قدر الإمكان.');
+    return {created:new Date().toISOString().slice(0,10),goal:goal,goalLbl:GOALS[goal],daysW:n,split:sp,days:days,notes:notes,o:over};
   }
+  function d_override(days,over){days.forEach(function(d){d.o=over})}
 
   function renderProgCard(){
     if(!prof)return;
@@ -1507,7 +1538,7 @@ show('home');
       pr.notes.forEach(function(n){h+='<p class="note">'+esc(n)+'</p>'});
       pr.days.forEach(function(d){
         h+='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>'+esc(d.t)+'</b>';
-        d.l.forEach(function(x){var e=EXC[x];if(e)h+='<div class="ibrow"><span>'+esc(e.n)+'</span><span class="num">'+e.s+' × '+e.r+'</span></div>'});
+        d.l.forEach(function(x){var e=EXC[x];if(e){var ov=(pr.o&&pr.o[x])||e;h+='<div class="ibrow"><span>'+esc(e.n)+'</span><span class="num">'+ov.s+' × '+ov.r+'</span></div>'}});
         h+='</div>';
       });
       h+='<button class="btn btn-ghost btn-wide" id="p1make" style="margin-top:10px">غيّر البرنامج</button></div>';
@@ -1527,16 +1558,17 @@ show('home');
       +'<option value="cut"'+((prof.goal==='cut')?' selected':'')+'>تنشيف وحرق دهون</option>'
       +'<option value="recomp"'+((prof.goal==='recomp')?' selected':'')+'>لياقة وثبات</option>'
       +'<option value="build"'+((prof.goal==='build')?' selected':'')+'>زيادة عضل</option></select></div>'
-      +'<div class="srow"><span class="lbl">أيام التمرين بالأسبوع</span><select class="inp" id="p1days">'
-      +'<option value="3"'+((prof.daysW===3)?' selected':'')+'>3</option>'
-      +'<option value="4"'+((!prof.daysW||prof.daysW===4)?' selected':'')+'>4</option></select></div>'
+      +'<div class="srow"><span class="lbl">أيام التمرين بالأسبوع</span><select class="inp" id="p1days">'+[2,3,4,5,6].map(function(x){return '<option value="'+x+'"'+((prof.daysW||4)===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'
+      +'<div class="srow"><span class="lbl">نظام التمرين</span><select class="inp" id="p1split"><option value="">تلقائي (حسب أيامك وخبرتك)</option>'+Object.keys(SPLITS).map(function(k){return '<option value="'+k+'"'+((cur&&cur.split===k)?' selected':'')+'>'+SPLITS[k]+'</option>'}).join('')+'</select></div>'
+      +'<p class="note">تُستخدم إجاباتك في الاستبيان (العمر، أيامك، مدة الجلسة، الإصابات) إن وُجدت. معلومات عامة وليست نصيحة طبية.</p>'
       +'<button class="btn btn-acc btn-wide" id="p1gen" style="margin-top:16px">اعمل البرنامج</button>'
       +'<button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:8px">لأ</button>';
     document.getElementById('sheet').hidden=false;
     document.getElementById('p1gen').addEventListener('click',function(){
       var g=document.getElementById('p1goal').value;
       var d=+document.getElementById('p1days').value;
-      prof.program=buildProgram(g,d,lastInbody());
+      var spv=document.getElementById('p1split').value;
+      prof.program=buildProgram(g,d,lastInbody(),{split:spv});
       prof.goal=g;prof.daysW=d;setP(prof);
       document.getElementById('sheet').hidden=true;
       renderProgCard();
@@ -1737,7 +1769,7 @@ function openSheet(){
 function apply(d){
   try{var p=JSON.parse(localStorage.getItem(PK)||'null');if(!p)return;var a=d.a;
     if(a.age)p.age=a.age;if(a.sex)p.sex=a.sex;if(a.goal&&/^(cut|build|recomp)$/.test(a.goal))p.goal=a.goal;else if(a.goal==='str')p.goal='build';else if(a.goal==='health')p.goal='recomp';
-    if(a.dpw)p.daysW=(+a.dpw>=4?4:3);if(a.time)p.trainTime=a.time;if(a.exp)p.exp=a.exp;if(a.w&&!p.w0)p.w0=a.w;
+    if(a.dpw)p.daysW=+a.dpw;if(a.time)p.trainTime=a.time;if(a.exp)p.exp=a.exp;if(a.w&&!p.w0)p.w0=a.w;
     localStorage.setItem(PK,JSON.stringify(p))}catch(e){}
   try{var sl=JSON.parse(localStorage.getItem('wa_sleep_v1')||'null')||{log:{}};if(d.a.age){sl.age=d.a.age;localStorage.setItem('wa_sleep_v1',JSON.stringify(sl))}}catch(e){}
 }
