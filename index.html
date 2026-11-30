@@ -839,17 +839,28 @@ function isFav(name){return S.favs.some(f=>f.name===name)}
 const ARNUM={'واحد':1,'واحدة':1,'واحده':1,'اتنين':2,'اثنين':2,'اثنين ':2,'تنين':2,'تلاتة':3,'تلاته':3,'ثلاثة':3,'ثلاثه':3,'اربعة':4,'اربعه':4,'أربعة':4,'خمسة':5,'خمسه':5,'ستة':6,'سته':6,'سبعة':7,'سبعه':7,'تمانية':8,'تمانيه':8,'ثمانية':8,'تسعة':9,'تسعه':9,'عشرة':10,'عشره':10};
 const normAr=s=>String(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 function parseMealItems(txt){
-  const ntxt=' '+normAr(txt)+' ';
+  const toks=normAr(txt).split(/\s+/).filter(Boolean);
+  const tokStem={};const stems=new Set();
+  toks.forEach(w=>{let st=w;if(st.startsWith('و')&&st.length>3)st=st.slice(1);['تين','ين','ات','ون'].forEach(suf=>{if(st.endsWith(suf)&&st.length>suf.length+1)st=st.slice(0,-suf.length)});if(st.endsWith('ه')&&st.length>2)st=st.slice(0,-1);tokStem[w]=st;stems.add(st);stems.add(w);if(st.startsWith('ا'))stems.add(st.slice(1))});
+  const has=w=>stems.has(w)||(w.endsWith('ه')&&stems.has(w.slice(0,-1)))||(w.startsWith('ا')&&stems.has(w.slice(1)));
+  const stemOf=w=>stems.has(w)?w:w.slice(0,-1);
   const all=[].concat(...Object.values(FOOD));
-  const cand=[];
-  all.forEach(f=>{const nm=normAr(String(f[0]).split('(')[0].trim());if(nm.length<3)return;
-    let i=ntxt.indexOf(nm);while(i>=0){cand.push({f,nm,i});i=ntxt.indexOf(nm,i+1)}});
-  cand.sort((a,b)=>b.nm.length-a.nm.length);
-  const used=[];const items=[];
-  cand.forEach(c=>{const a=c.i,b=c.i+c.nm.length;if(used.some(u=>a<u[1]&&b>u[0]))return;used.push([a,b]);
-    const before=ntxt.slice(0,c.i).trim().split(/\s+/).pop()||'';
-    let q=ARNUM[before]||(+before)||1;if(!(q>0&&q<=20))q=1;
-    items.push({name:String(c.f[0]),kcal:+c.f[1]||0,p:+c.f[2]||0,q})});
+  const cands=all.map(f=>{const nm=normAr(String(f[0]).split('(')[0].trim());const ws=nm.split(/\s+/).filter((w,i)=>i===0?w.length>=2:w.length>=3);return{f,ws}}).filter(c=>c.ws.length);
+  cands.sort((a,b)=>b.ws.length-a.ws.length);
+  const claimed=new Set();const items=[];
+  const qtyFor=hit=>{let q=1;
+    for(let i=0;i<toks.length;i++){const st=tokStem[toks[i]];
+      if(hit.includes(st)||hit.includes(toks[i])){
+        const prev=toks[i-1];if(prev){const n=ARNUM[prev]||(+prev);if(n>0&&n<=20){q=n;break}}
+        if(toks[i].endsWith('تين')){q=2}
+        break}}
+    return q};
+  // pass 1: every word of the food name appears
+  cands.forEach(c=>{if(!c.ws.every(has))return;const hit=c.ws.map(stemOf);if(hit.every(h=>claimed.has(h)))return;
+    hit.forEach(h=>claimed.add(h));items.push({name:String(c.f[0]),kcal:+c.f[1]||0,p:+c.f[2]||0,q:qtyFor(hit)})});
+  // pass 2: first word of the name appears and not already matched
+  cands.forEach(c=>{const w=c.ws[0];if(!has(w))return;const h=stemOf(w);if(claimed.has(h))return;
+    claimed.add(h);items.push({name:String(c.f[0]),kcal:+c.f[1]||0,p:+c.f[2]||0,q:qtyFor([h])})});
   return items}
 function addMeals(items){const d=day(todayK);d.meals=d.meals||[];items.forEach(it=>{d.meals.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:(it.q>1?it.q+' × ':'')+it.name,kcal:Math.round(it.kcal*it.q),p:Math.round(it.p*it.q*10)/10,t:new Date().toTimeString().slice(0,5)})});putDay(todayK,d);renderAll();toast('اتضافت '+items.length+' أكلة')}
 function showVoiceParse(txt){const items=parseMealItems(txt);
