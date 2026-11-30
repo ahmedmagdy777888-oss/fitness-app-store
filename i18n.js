@@ -32,7 +32,7 @@ var D={
 'ليج كيرل':'Leg curl','لانجز مشي':'Walking lunge','سمانة':'Calf raise','بلانك':'Plank','تشست برس على الجهاز':'Machine chest press',
 'تجديف كابل جالس':'Seated cable row','سحب بقبضة متوازية':'Neutral-grip pulldown','هامر كيرل':'Hammer curl',
 'دوران خارجي بالكابل':'Cable external rotation','هاك سكوات أو جوبلت سكوات':'Hack squat or goblet squat','هيب ثرست':'Hip thrust',
-'ليج إكستنشن':'Leg extension','رفع ركب وإنت متعلق':'Hanging knee raise','مشي على المشاية بميل':'Incline treadmill walk',
+'ليج إكستنشن':'Leg extension','رفع ركب وإنت متعلق':'Hanging knee raise','مشي على المشاية بميل':'Incline treadmill walk','ريير دلت فلاي على جهاز الماتريكس':'Rear delt fly on the Matrix machine',
 /* food */
 'أكل النهاردة':"Today's food",'صوّر وجبتك':'Snap your meal','قدّر من الوصف':'Estimate from text','أضف بسرعة':'Quick add','دوّر على أكلة…':'Search food…','لا نتائج. جرّب اسم تاني أو أضفها يدوي من تحت.':'No results. Try another name or add it manually below.','الأرقام تقديرية للحصة المذكورة':'Numbers are estimates for the stated portion','مرة في الأسبوع':'Once a week','⭐ المفضلة':'⭐ Favorites','باقي':'left','زيادة':'over','لسه مفيش مفضلات. دوس ★ جنب أي أكلة سجّلتها وهتظهر هنا.':'No favorites yet. Tap ★ next to any logged meal and it will show here.','مفضلة':'Favorite','نسيت كلمة السر؟':'Forgot your password?','استرجاع كلمة السر':'Password recovery','ابعت لينك الاسترجاع':'Send recovery link','رجوع':'Back','اتبعت':'Sent','تمام':'OK','اكتب اسم المستخدم. لو حسابك مربوط ببريد إلكتروني، هيوصلك عليه لينك تحط بيه كلمة سر جديدة.':'Enter your username. If your account has a linked email, a reset link will be sent to it.','لو اسم المستخدم ده مربوط ببريد، هيوصلك لينك الاسترجاع خلال دقائق. بص كمان على السبام.':'If that username has a linked email, the recovery link will arrive within minutes. Check spam too.','كلمة سر جديدة':'New password','اختار كلمة سر جديدة لحسابك (٦ حروف أو أكتر).':'Choose a new password for your account (6+ characters).','كلمة السر الجديدة':'New password','احفظ وادخل':'Save and sign in','بريد الاسترجاع — لو نسيت كلمة السر يوصلك عليه لينك':'Recovery email: get a reset link here if you forget your password','احفظ':'Save','بروتينات':'Protein','نشويات وحبوب':'Carbs and grains','فاكهة وخضار':'Fruit and veg','مكسرات ودهون':'Nuts and fats','أطباق بيتي':'Home dishes','مشروبات':'Drinks',
 'أكلة مش في القائمة':'A dish not on the list','اسم الأكلة':'Dish name','اكتب أو قول إيه اللي أكلته…':'Type or say what you ate…',
@@ -145,6 +145,7 @@ var RULES=[
 [/^برنامج (\S+)$/,function(m){return m[1]+"'s program";}],
 [/^(\d+) أيام$/,function(m){return m[1]+' days';}],
 [/^يوم (\d+) · (.+)$/,function(m){return 'Day '+m[1]+' · '+(D[m[2]]||m[2]);}],
+[/^(\d+)\. (.+)$/,function(m){return m[1]+'. '+(D[m[2]]||m[2]);}],
 [/^(\d+) × ([\d–-]+) ثانية$/,function(m){return m[1]+' × '+m[2]+' sec';}],
 [/^نسبة الدهون عالية \((\d+)%\): الأولوية دلوقتي للتنشيف، والعضلات تكبر تحتها\.$/,function(m){return 'High body fat ('+m[1]+'%): cutting is the priority now, and muscle grows underneath.';}],
 [/^الدهون الحشوية \((\d+)\) أعلى من الطبيعي: الكارديو والمشي مش اختياري\.$/,function(m){return 'Visceral fat ('+m[1]+') is above normal: cardio and walking are not optional.';}],
