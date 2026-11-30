@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=23"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=25"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -878,33 +878,64 @@ function startVoiceInput(){const SR=window.SpeechRecognition||window.webkitSpeec
   try{r.start()}catch(e){mic.setAttribute('aria-pressed','false')}}
 
 /* ---------- barcode (Open Food Facts, free) ---------- */
-let scanStream=null,scanTimer=null;
-function stopScan(){clearInterval(scanTimer);scanTimer=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
-async function startScan(video){try{
-  if(!('BarcodeDetector' in window)||!navigator.mediaDevices)return false;
-  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  video.srcObject=scanStream;await video.play();
-  scanTimer=setInterval(async()=>{try{const codes=await det.detect(video);if(codes&&codes.length){const c=codes[0].rawValue;stopScan();lookupBarcode(c)}}catch(e){}},700);
-  return true}catch(e){return false}}
+let scanStream=null,scanTimer=null,scanReader=null,zxingP=null;
+function stopScan(){clearInterval(scanTimer);scanTimer=null;
+  if(scanReader){try{scanReader.reset()}catch(e){}scanReader=null}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+function bcSay(msg){const el=$('#bcStatus');if(el)el.textContent=msg;else toast(msg)}
+function loadZXing(){if(window.ZXing)return Promise.resolve();
+  if(!zxingP)zxingP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='zxing.min.js';sc.onload=()=>{window.ZXing?res():rej(new Error('zxing'))};sc.onerror=()=>rej(new Error('zxing'));document.head.appendChild(sc)});
+  return zxingP}
+function camErr(e){const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')bcSay('محتاجين إذن الكاميرا عشان نمسح الباركود. فعّلها من إعدادات المتصفح وارجع جرّب، أو اكتب الرقم تحت.');
+  else if(n==='NotFoundError'||n==='OverconstrainedError')bcSay('ملقناش كاميرا في الجهاز ده. اكتب رقم الباركود تحت.');
+  else bcSay('الكاميرا مش شغالة دلوقتي. اكتب رقم الباركود تحت.')}
+async function startScan(video){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){bcSay('الكاميرا مش متاحة في المتصفح ده. اكتب رقم الباركود تحت.');return false}
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    video.srcObject=scanStream;await video.play();
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+      scanTimer=setInterval(async()=>{try{const codes=await det.detect(video);if(codes&&codes.length){const c=codes[0].rawValue;stopScan();lookupBarcode(c)}}catch(e){}},700);
+      return true}
+    bcSay('جاري تجهيز الماسح…');
+    await loadZXing();
+    scanReader=new ZXing.BrowserMultiFormatReader(undefined,500);
+    scanReader.decodeFromVideoElement(video,(res,err)=>{if(res){const c=res.getText();stopScan();lookupBarcode(c)}});
+    return true
+  }catch(e){stopScan();camErr(e);return false}}
 function openBarcode(){const s=$('#sheetIn');
   s.innerHTML=`<h2>باركود المنتج</h2><p class="note">وجّه الكاميرا على الباركود، أو اكتب الرقم اللي تحته.</p>
   <video id="scanVid" style="width:100%;border-radius:12px;margin-top:8px;background:#000;max-height:220px" muted playsinline hidden></video>
-  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="inp num" id="bcCode" inputmode="numeric" placeholder="رقم الباركود" style="flex:1"><button class="btn btn-acc" id="bcGo">بحث</button></div>
+  <p class="note" id="bcStatus" style="min-height:1.2em;margin:6px 2px 0"></p>
+  <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input class="inp num" id="bcCode" inputmode="numeric" placeholder="رقم الباركود" style="flex:1"><button class="btn btn-acc" id="bcGo">بحث</button></div>
+  <p class="note" style="margin:8px 4px 0"><button class="how" id="bcManual">مش لاقي المنتج؟ أضفه يدوي</button></p>
   <button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:10px">قفل</button>`;
   $('#sheet').hidden=false;
+  $('#bcCode').addEventListener('keydown',e=>{if(e.key==='Enter')lookupBarcode($('#bcCode').value)});
   const v=$('#scanVid');startScan(v).then(ok=>{if(ok&&v.isConnected)v.hidden=false})}
-async function lookupBarcode(code){code=String(code||'').replace(/\D/g,'');if(code.length<8){toast('رقم الباركود مش مظبوط');return}
-  toast('بندور على المنتج…');
+async function lookupBarcode(code){code=String(code||'').replace(/\D/g,'');
+  if(code.length<8){bcSay('رقم الباركود مش مظبوط');return}
+  if(!isPro()){const d=day(todayK);const n=+(d.bc||0);if(n>=FREE_BC_PER_DAY){openProSheet('barcode');return}d.bc=n+1;putDay(todayK,d)}
+  bcSay('بندور على المنتج…');
   try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_ar,brands,nutriments');
     const j=await r.json();
-    if(!j||j.status!==1||!j.product){toast('المنتج ده مش في قاعدة البيانات. أضفه يدوي من تحت');return}
+    if(!j||j.status!==1||!j.product){bcSay('المنتج ده مش في قاعدة البيانات. جرّب رقم تاني أو أضفه يدوي من تحت.');return}
     const p=j.product;const n=p.nutriments||{};
     const kcal100=Math.round(+(n['energy-kcal_100g']||0)),prot100=Math.round((+n.proteins_100g||0)*10)/10;
-    if(!kcal100){toast('مفيش بيانات سعرات للمنتج ده. أضفه يدوي');return}
+    if(!kcal100){bcSay('مفيش بيانات سعرات للمنتج ده. أضفه يدوي من تحت.');return}
     const name=((p.product_name_ar||p.product_name||'منتج')+'').slice(0,50)+(p.brands?' — '+String(p.brands).split(',')[0]:'');
     showBarcodeProduct({name,kcal100,prot100})
-  }catch(e){toast('مشكلة في النت. جرّب تاني')}}
+  }catch(e){bcSay('مشكلة في النت. جرّب تاني')}}
+function openManualFood(){const s=$('#sheetIn');stopScan();
+  s.innerHTML=`<h2>أضف أكلة يدوي</h2><p class="note">لو الباركود مش راضي يتقري، سجّلها بنفسك.</p>
+  <input class="inp" id="mfName" placeholder="اسم الأكلة" style="margin-top:8px">
+  <p class="note" id="bcStatus" style="min-height:1.2em;margin:6px 2px 0"></p>
+  <div class="srow" style="margin-top:4px"><span class="lbl">سعرات</span><input class="inp num" id="mfKcal" type="number" inputmode="numeric" placeholder="0"></div>
+  <div class="srow" style="margin-top:0"><span class="lbl">بروتين (جم)</span><input class="inp num" id="mfProt" type="number" inputmode="numeric" placeholder="0"></div>
+  <button class="btn btn-acc btn-wide" id="mfAdd" style="margin-top:14px">أضفها</button>
+  <button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:8px">لأ</button>`}
 function showBarcodeProduct(p){const s=$('#sheetIn');
   s.innerHTML=`<h2>${esc(p.name)}</h2><p class="note">لكل 100 جم: ${fmt(p.kcal100)} سعرة · ${p.prot100} جم بروتين</p>
   <div class="srow"><span class="lbl">كام جرام أكلت؟</span><input class="inp num" id="bcGrams" type="number" inputmode="numeric" value="100"></div>
@@ -1102,7 +1133,7 @@ function renderReview(){
       <button class="btn btn-ghost btn-wide" id="revGo" style="margin-top:10px">اطلب مراجعة جديدة</button></div>`;
     return;
   }
-  w.innerHTML=`<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع مع Claude</h3><p class="note">Claude يبص على أرقامك الأسبوع ده (سعرات، بروتين، خطوات، تمارين، وزن) ويقترح تعديلات. مفيش حاجة بتتغير غير لما تدوس «طبّق».</p><button class="btn btn-acc btn-wide" id="revGo" style="margin-top:10px">اطلب المراجعة</button></div>`;
+  w.innerHTML=`<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع${isPro()?'':' <span class="lbl">برو</span>'}</h3><p class="note">Claude يبص على أرقامك الأسبوع ده (سعرات، بروتين، خطوات، تمارين، وزن) ويقترح تعديلات. مفيش حاجة بتتغير غير لما تدوس «طبّق».</p><button class="btn btn-acc btn-wide" id="revGo" style="margin-top:10px">اطلب المراجعة</button></div>`;
 }
 async function genReview(){
   const w=$('#reviewWrap');if(!sample){toast('المراجعة الذكية مش متاحة دلوقتي');return}
@@ -1121,6 +1152,27 @@ async function genReview(){
 }
 function applyProposal(i){const r=S.review;if(!r||!r.proposals[i])return;const c=r.proposals[i].change;SET[c.key]=c.value;applySettings();r.applied[i]=true;putSettings();renderAll();toast('اتطبّق: '+KEYLBL[c.key]+' بقت '+c.value)}
 function ignoreProposal(i){const r=S.review;if(!r)return;r.ignored[i]=true;putSettings();renderReview()}
+
+/* ---------- Pro entitlement (Lemon Squeezy, subscriptions) ---------- */
+const PRO_URLS={monthly:null,yearly:null}; /* paste LS checkout permalinks here once the store is approved; until then buttons show coming-soon */
+const FREE_BC_PER_DAY=5;
+function entRow(){try{return (window.p2Ent&&window.p2Ent())||null}catch(e){return null}}
+function isPro(){const e=entRow();if(!e)return false;if(e.status==='active'||e.status==='on_trial')return true;if(e.status==='cancelled'&&e.current_period_end&&new Date(e.current_period_end).getTime()>Date.now())return true;return false}
+function openProSheet(why){const s=$('#sheet');
+  const head=why==='barcode'?'خلّصت سكانات الباركود المجانية النهاردة ('+FREE_BC_PER_DAY+' في اليوم). مع برو السكان مفتوح.':(why==='ai'?'المراجعة الأسبوعية الذكية من مميزات برو.':'كل اللي في التطبيق الأساسي مجاني دايماً. برو بيزوّد:');
+  const feats='<ul style="margin:10px 18px 0;font-size:14px;line-height:2"><li>سكان باركود بلا حدود</li><li>مراجعة أسبوعية ذكية لأرقامك</li><li>إحصائيات متقدمة وسجل كامل (جاي)</li><li>تلخيصات المدرب الذكي أول بأول</li></ul>';
+  const btns=(PRO_URLS.monthly||PRO_URLS.yearly)
+    ?`${PRO_URLS.monthly?`<a class="btn btn-acc btn-wide" style="margin-top:10px;display:block;text-align:center" href="${PRO_URLS.monthly}" target="_blank" rel="noopener">اشترك شهري — 14.99 ريال</a>`:''}${PRO_URLS.yearly?`<a class="btn btn-ghost btn-wide" style="margin-top:8px;display:block;text-align:center" href="${PRO_URLS.yearly}" target="_blank" rel="noopener">اشترك سنوي — 129 ريال (وفّر ~28%)</a>`:''}`
+    :'<p class="note" style="margin-top:10px">بوابة الدفع لسه بتتجهز. مفيش أي مبلغ هيتحاسب عليه دلوقتي، والاشتراك هيفتح قريب بنفس الأسعار دي:</p><div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="card" style="flex:1;text-align:center"><b>شهري</b><br>14.99 ريال</span><span class="card" style="flex:1;text-align:center"><b>سنوي</b><br>129 ريال</span></div>';
+  s.innerHTML=`<h2>وأعدّوا برو</h2><p class="note" style="margin-top:4px">${head}</p>${feats}${btns}<p class="note" style="margin-top:10px">الدفع آمن عن طريق بوابة دفع مستقلة، والاشتراك بيشتغل على حسابك تلقائي أول ما يتم. تقدر تلغي في أي وقت.</p><button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:10px">تمام</button>`;
+  $('#sheet').hidden=false;
+}
+function renderProState(){const w=$('#proWrap');if(!w)return;const e=entRow();
+  if(isPro()){const end=e.current_period_end?new Date(e.current_period_end).toLocaleDateString('ar-EG'):'';w.innerHTML=`<div class="card"><div class="spread"><span>اشتراكك: <b>برو</b></span><span class="lbl">${e.status==='cancelled'?'بينتهي':'بيتجدد'} ${esc(end)}</span></div></div>`;return}
+  if(e){w.innerHTML=`<div class="card"><p class="note">اشتراك برو السابق خلص. جدّد من هنا لما بوابة الدفع تفتح.</p><button class="btn btn-acc btn-wide" id="proGo" style="margin-top:8px">جدّد برو</button></div>`;return}
+  w.innerHTML=`<div class="card"><div class="spread"><span>خطتك: <b>مجانية</b></span><button class="btn btn-ghost" id="proGo">برو ⭐</button></div><p class="note" style="margin-top:6px">برو: سكان بلا حدود، مراجعة أسبوعية ذكية، وإحصائيات متقدمة. الأساسيات مجانية دايماً.</p></div>`;
+}
+window.p2RenderPro=renderProState;
 
 /* ---------- workout push reminder (Web Push + Supabase, free tier) ---------- */
 const VAPID_PUB='BBQ8BqFfhnZvelTIgquqkGEvxNTckkGMfGy_V07vmHwbG18s0dT9A8Si5Af6LFAC4qhRdkfSV_kJX3aHQUtKBw8';
@@ -1200,6 +1252,8 @@ function openSettings(){
     <button class="btn btn-ghost" id="expBtn" style="flex:1">صدّر JSON</button>
     <button class="btn btn-ghost" id="impBtn" style="flex:1">استورد نسخة</button>
   </div>
+  <h3 style="font-size:17px;margin-top:18px">الاشتراك</h3>
+  <div id="proWrap"></div>
   <h3 style="font-size:17px;margin-top:18px">الحساب والسحابة</h3>
   <div id="p2setWrap"></div>
   <p class="note" style="margin-top:14px"><a href="calc.html" style="color:var(--accent)">حاسبات مجانية: السعرات والماكروز وأقصى وزن</a></p><p class="note" style="margin-top:6px"><a href="privacy.html" style="color:var(--accent)">سياسة الخصوصية</a> · <a href="terms.html" style="color:var(--accent)">شروط الاستخدام</a></p>
@@ -1261,13 +1315,15 @@ document.addEventListener('click',ev=>{
   if(b.dataset.add!==undefined){let f;if(b.dataset.q){f=[].concat(...Object.values(FOOD)).find(x=>x[0]===b.dataset.q)}else{f=FOOD[cat][+b.dataset.add]}if(f)return addMeal(f[0],f[1],f[2]);return}
   if(b.id==='voiceAdd'&&window.__voiceItems){const its=window.__voiceItems;window.__voiceItems=null;$('#sheet').hidden=true;addMeals(its);return}
   if(b.id==='bcGo')return lookupBarcode($('#bcCode').value);
+  if(b.id==='bcManual')return openManualFood();
+  if(b.id==='mfAdd'){const nm=($('#mfName').value||'').trim(),kc=Math.round(+$('#mfKcal').value||0),pr=Math.round((+$('#mfProt').value||0)*10)/10;if(!nm||kc<=0){bcSay('اكتب الاسم والسعرات على الأقل');return}$('#sheet').hidden=true;addMeal(nm,kc,pr);return}
   if(b.id==='bcAdd'&&window.__bcProd){const p=window.__bcProd;window.__bcProd=null;const g=Math.max(1,Math.min(2000,+$('#bcGrams').value||100));$('#sheet').hidden=true;addMeal(p.name+' ('+g+' جم)',Math.round(p.kcal100*g/100),Math.round(p.prot100*g/100*10)/10);return}
   if(b.dataset.rm){const d=day(todayK);d.meals=(d.meals||[]).filter(m=>m.id!==b.dataset.rm);putDay(todayK,d);return renderAll()}
   if(b.dataset&&b.dataset.portion&&photoGuess){portion=+b.dataset.portion;showGuess(photoGuess,null);return}
   if(b.id==='addGuess'&&photoGuess){const p=portion;addMeal(photoGuess.name+(p<1?' ('+PORT.find(x=>x[0]===p)[1]+')':''),Math.round(photoGuess.kcal*p),Math.round(photoGuess.protein*p*10)/10);photoGuess=null;portion=1;$('#mealTxt').value='';$('#photoRes').textContent='';return}
   if(b.id==='stepsSave'){const v=+$('#steps').value;if(!(v>=0)){toast('اكتب رقم صحيح');return}const d=day(todayK);d.steps=v;putDay(todayK,d);renderAll();toast(v>=T.steps?'جامد! وصلت للهدف':'تمام، اتسجّلت الخطوات');return}
   if(b.id==='wSave'){const v=+$('#wIn').value;if(!(v>40&&v<250)){toast('اكتب وزنك بالكيلو، مثلاً 104.6');return}putWeight(todayK,v);$('#wIn').value='';toast('اتسجّل وزنك: '+v+' كجم');return}
-  if(b.id==='settingsBtn'){openSettings();renderStepsLink();if(window.p2RenderSettings)window.p2RenderSettings();pushRefresh();return}
+  if(b.id==='settingsBtn'){openSettings();renderStepsLink();if(window.p2RenderSettings)window.p2RenderSettings();pushRefresh();renderProState();if(window.p2RefreshEnt)window.p2RefreshEnt();return}
   if(b.id==='stepsNew'){SET.stepsToken=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));putSettings();renderStepsLink();toast('اتعمل مفتاح الربط');return}
   if(b.id==='stepsCopyTok'||b.id==='stepsCopyUrl'||b.id==='stepsCopyKey'){const t=b.id==='stepsCopyTok'?(SET.stepsToken||''):(b.id==='stepsCopyKey'?(window.SUPABASE_ANON_KEY||''):(window.SUPABASE_URL+'/functions/v1/steps-sync'));if(navigator.clipboard&&t)navigator.clipboard.writeText(t).then(()=>toast('اتنسخ')).catch(()=>toast('اعمل تحديد وانسخ يدوي'));return}
   if(b.id==='themeBtn')return cycleTheme();
@@ -1291,7 +1347,8 @@ document.addEventListener('click',ev=>{
   if(b.id==='prayDmm'){SET.prayLat=26.3927;SET.prayLng=50.1104;SET.prayLabel='الدمام';putSettings();openSettings();renderAll();toast('رجّعنا أوقات الصلاة على الدمام');return}
   if(b.id==='prayLoc'){if(!navigator.geolocation){toast('المتصفح مش بيدعم تحديد الموقع');return}toast('بنحدد مكانك…');navigator.geolocation.getCurrentPosition(p=>{SET.prayLat=+p.coords.latitude.toFixed(4);SET.prayLng=+p.coords.longitude.toFixed(4);SET.prayLabel='مكاني ('+SET.prayLat.toFixed(2)+'، '+SET.prayLng.toFixed(2)+')';putSettings();openSettings();renderAll();toast('اتحدثت أوقات الصلاة على مكانك')},()=>toast('ما قدرناش نحدد مكانك. جرّب تاني'),{timeout:10000});return}
   if(b.id==='shareWeek')return shareWeek();
-  if(b.id==='revGo')return genReview();
+  if(b.id==='revGo'){if(!isPro())return openProSheet('ai');return genReview()}
+  if(b.id==='proGo')return openProSheet();
   if(b.dataset.apply!==undefined)return applyProposal(+b.dataset.apply);
   if(b.dataset.ign!==undefined)return ignoreProposal(+b.dataset.ign);
   if(b.id==='installBtn'&&deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$('#sheet').hidden=true;return}
@@ -1539,6 +1596,6 @@ show('home');
 })();
 </script>
 
-<script src="p2.js?v=13"></script>
+<script src="p2.js?v=14"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
