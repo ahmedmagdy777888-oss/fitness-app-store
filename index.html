@@ -578,6 +578,27 @@ const PLANS={
  lowerB:{t:'سفلي ب',l:['squat','hipthrust','legext','legcurl','calf','kneeraise','cardio']}
 };
 const SCHED={2:'upperA',3:'lowerA',5:'upperB',6:'lowerB'};
+/* personal program -> weekly schedule: the program's own weekdays and day types drive which day is a training day */
+(function(){try{
+  var p=JSON.parse(localStorage.getItem('abushuaib_profile_v1')||'null'),pr=p&&p.program;if(!pr||!pr.days||!pr.days.length)return;
+  var W={'السبت':6,'الأحد':0,'الاثنين':1,'الثلاثاء':2,'الأربعاء':3,'الخميس':4,'الجمعة':5};
+  var DEF={1:[2],2:[2,5],3:[2,4,6],4:[2,3,5,6],5:[6,0,2,3,5],6:[6,0,1,2,4,5]};
+  var n=pr.days.length,def=DEF[n]||DEF[4],m={},cu=0,cl=0,cf=0,used={};
+  pr.days.forEach(function(d,i){
+    var t=String(d.t||''),dw=null;
+    for(var k in W){if(t.indexOf(k)>=0){dw=W[k];break}}
+    if(dw==null)dw=def[i%def.length];
+    var pk;
+    if(/علوي\s*ب/.test(t))pk='upperB';else if(/سفلي\s*ب/.test(t))pk='lowerB';else if(/علوي\s*أ/.test(t))pk='upperA';else if(/سفلي\s*أ/.test(t))pk='lowerA';
+    else if(/أرجل|سفلي/.test(t))pk=(cl++%2)?'lowerB':'lowerA';
+    else if(/دفع|سحب|صدر|ظهر|كتف|علوي/.test(t))pk=(cu++%2)?'upperB':'upperA';
+    else pk=['upperA','lowerA','upperB','lowerB'][cf++%4];
+    if(used[dw]){for(var j=0;j<7;j++){if(!used[j]){dw=j;break}}}
+    used[dw]=1;m[dw]=pk;
+  });
+  for(var k2 in SCHED)delete SCHED[k2];
+  for(var k3 in m)SCHED[k3]=m[k3];
+}catch(e){}})();
 
 /* ---------- food presets ---------- */
 /* generic food DB: [arabic name, kcal, protein, tier (g freely / y careful / r once a week), price?, english name] */
@@ -1635,6 +1656,7 @@ show('home');
       document.getElementById('sheet').hidden=true;
       renderProgCard();
       t1('برنامجك جاهز يا '+prof.name);
+      setTimeout(function(){location.reload()},900);
     });
   }
 
