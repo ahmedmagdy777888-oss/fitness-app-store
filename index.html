@@ -278,7 +278,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 
     <div class="card" id="photoCard" hidden>
       <h3 style="font-size:20px">صوّر وجبتك</h3>
-      <p class="note" style="margin-top:4px">ارفع صورة الأكل، أو اكتب اللي أكلته (أو اتكلم بمايك الكيبورد)، وClaude يقدّر لك السعرات والبروتين.</p>
+      <p class="note" style="margin-top:4px">ارفع صورة الأكل، أو اكتب اللي أكلته (أو اتكلم بمايك الكيبورد)، ويقدّر الذكاء الاصطناعي السعرات والبروتين.</p>
       <label class="btn btn-acc btn-wide" id="photoBtn" style="margin-top:10px" for="photo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg> اختار صورة</label>
       <input id="photo" type="file" accept="image/*" hidden>
       <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
@@ -1017,12 +1017,12 @@ function showGuess(r,src){if(src)portion=1;const out=$('#photoRes');photoGuess=r
 async function guessText(){
   const t=$('#mealTxt').value.trim();const out=$('#photoRes');if(!t)return;
   if(!sample){out.textContent='التقدير مش متاح دلوقتي.';return}
-  out.textContent='Claude بيحسب…';
+  out.textContent='جاري الحساب…';
   try{
     const r=await sample.json('وصف وجبة بالعامية لشخص بيخسّ وزن (هدفه '+T.kcal+' سعرة و'+T.prot+' جم بروتين في اليوم): «'+t.replace(/[«»]/g,'')+'». قدّر مجموع السعرات والبروتين لكل اللي اتذكر بالكميات المذكورة (ولو الكمية مش مذكورة افترض حصة عادية). رد بـ JSON فقط بالشكل: {"name":"اسم مختصر للوجبة بالعامية المصرية","kcal":رقم,"protein":رقم,"tip":"نصيحة قصيرة جملة واحدة بالعامية المصرية"}. لو الوصف مش أكل خلي kcal صفر.',{modelTier:'default'});
     if(!r||!+r.kcal){out.textContent='ما فهمتش الأكل. جرّب توضّح أكتر (مثلاً: «طبقين رز وفرخة مشوية»).';return}
     showGuess(r,'من الوصف');
-  }catch(e){out.textContent=e?.code==='not_granted'?'لازم توافق إن الصفحة تسأل Claude.':'حصلت مشكلة في التحليل. جرّب تاني بعد شوية.'}
+  }catch(e){out.textContent=e?.code==='not_granted'?'لازم توافق على استخدام الذكاء الاصطناعي.':'حصلت مشكلة في التحليل. جرّب تاني بعد شوية.'}
 }
 $('#mealGo').addEventListener('click',guessText);
 $('#mealTxt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();guessText()}});
@@ -1034,12 +1034,12 @@ $('#mealTxt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
   });
 })();
 $('#photo').addEventListener('change',async ev=>{
-  const f=ev.target.files?.[0];if(!f||!sample)return;const out=$('#photoRes');out.textContent='Claude بيبص على الأكل…';
+  const f=ev.target.files?.[0];if(!f||!sample)return;const out=$('#photoRes');out.textContent='جاري تحليل الأكل…';
   try{
     const r=await sample.json('دي صورة وجبة لشخص بيخسّ وزن (هدفه '+T.kcal+' سعرة و'+T.prot+' جم بروتين في اليوم). قدّر محتواها. رد بـ JSON فقط بالشكل: {"name":"اسم مختصر للوجبة بالعامية المصرية","kcal":رقم,"protein":رقم,"tip":"نصيحة قصيرة جملة واحدة بالعامية المصرية"}. لو الصورة مش أكل خلي kcal صفر.',{images:[f],modelTier:'default'});
     if(!r||!+r.kcal){out.textContent='ما قدرتش أتعرف على أكل في الصورة. جرّب صورة أوضح.';return}
     showGuess(r,'من الصورة');
-  }catch(e){out.textContent=e?.code==='not_granted'?'لازم توافق إن الصفحة تبعت الصورة لـ Claude.':'حصلت مشكلة في التحليل. جرّب تاني بعد شوية.'}
+  }catch(e){out.textContent=e?.code==='not_granted'?'لازم توافق على إرسال الصورة للتحليل.':'حصلت مشكلة في التحليل. جرّب تاني بعد شوية.'}
   ev.target.value='';
 });
 
@@ -1145,21 +1145,43 @@ const KEYLBL={kcal:'السعرات اليومية',prot:'البروتين الي
 function renderReview(){
   const w=$('#reviewWrap');if(!w)return;
   if(!SET.ai){w.innerHTML='';return}
-  if(!sample){w.innerHTML=`<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع الذكية</h3><p class="note">محتاجة تشغيل من داخل Claude عشان تشتغل. باقي التطبيق شغال كامل من غيرها.</p></div>`;return}
+  if(!sample){w.innerHTML=localReviewHtml();return}
   const r=S.review;
   if(r&&r.week===wkey()){
     const pend=r.proposals.map((p,i)=>({p,i})).filter(x=>!r.applied[x.i]&&!r.ignored[x.i]);
-    w.innerHTML=`<div class="card"><div class="spread"><h3 style="font-size:20px">مراجعة الأسبوع</h3><span class="lbl">من Claude</span></div>
+    w.innerHTML=`<div class="card"><div class="spread"><h3 style="font-size:20px">مراجعة الأسبوع</h3><span class="lbl">ذكاء اصطناعي</span></div>
       <p style="font-size:14px;margin:8px 0 0">${esc(r.summary||'')}</p>
       ${pend.length?pend.map(x=>`<div class="rev"><h4>${esc(x.p.title)}</h4><p>${esc(x.p.why)}</p><p class="num" style="color:var(--accent)">${esc(KEYLBL[x.p.change.key]||x.p.change.key)} ← <b>${x.p.change.value}</b></p><div class="row"><button class="btn btn-acc" data-apply="${x.i}" style="flex:1;min-height:42px">طبّق</button><button class="btn btn-ghost" data-ign="${x.i}" style="flex:1;min-height:42px">تجاهل</button></div></div>`).join(''):'<p class="note" style="margin-top:10px">مفيش اقتراحات مستنية. التطبيق ما بيغيّرش حاجة من نفسه، إنت اللي توافق.</p>'}
       <button class="btn btn-ghost btn-wide" id="revGo" style="margin-top:10px">اطلب مراجعة جديدة</button></div>`;
     return;
   }
-  w.innerHTML=`<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع${isPro()?'':' <span class="lbl">برو</span>'}</h3><p class="note">Claude يبص على أرقامك الأسبوع ده (سعرات، بروتين، خطوات، تمارين، وزن) ويقترح تعديلات. مفيش حاجة بتتغير غير لما تدوس «طبّق».</p><button class="btn btn-acc btn-wide" id="revGo" style="margin-top:10px">اطلب المراجعة</button></div>`;
+  w.innerHTML=`<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع${isPro()?'':' <span class="lbl">برو</span>'}</h3><p class="note">الذكاء الاصطناعي يراجع أرقامك الأسبوع ده (سعرات، بروتين، خطوات، تمارين، وزن) ويقترح تعديلات. مفيش حاجة بتتغير غير لما تدوس «طبّق».</p><button class="btn btn-acc btn-wide" id="revGo" style="margin-top:10px">اطلب المراجعة</button></div>`;
 }
+function localReviewHtml(){
+  /* offline weekly review: plain rules over the user's own numbers, no AI and no network */
+  let days=0,kc=0,pr=0,stp=0,tr=0;
+  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);const t=totals(k);if(t.kc){days++;kc+=t.kc;pr+=t.p}stp+=+(S.days[k]?.steps||0);if(S.days[k]?.done)tr++}
+  const out=[];
+  if(days<3)out.push('سجّل أكلك 3 أيام على الأقل في الأسبوع لتظهر لك مراجعة دقيقة.');
+  else{
+    const ak=Math.round(kc/days),ap=Math.round(pr/days);
+    if(ak>T.kcal*1.1)out.push('متوسط سعراتك '+ak+' أعلى من هدفك '+T.kcal+'. قلّل المشروبات المحلاة والمقليات أو قلّل الحصص قليلاً.');
+    else if(ak<T.kcal*0.8)out.push('متوسط سعراتك '+ak+' أقل بكثير من هدفك '+T.kcal+'. الأكل القليل جداً يضيّع العضل ويبطّئ التقدم.');
+    else out.push('سعراتك قريبة من هدفك ('+ak+' من '+T.kcal+'). استمر.');
+    if(ap<T.prot*0.85)out.push('متوسط بروتينك '+ap+' جم أقل من هدفك '+T.prot+' جم. أضف مصدر بروتين في كل وجبة (بيض، دجاج، سمك، زبادي).');
+  }
+  const as=Math.round(stp/7);
+  if(as<T.steps*0.7)out.push('متوسط خطواتك '+as+' يومياً، وهدفك '+T.steps+'. جرّب مشي 15 دقيقة بعد الوجبات.');
+  const pd=(prof_days_per_week());
+  if(tr<pd-1)out.push('أنجزت '+tr+' من '+pd+' تمارين هذا الأسبوع. حاول تحجز أوقاتاً ثابتة للتمرين.');
+  else if(tr>0)out.push('أنجزت '+tr+' تمارين هذا الأسبوع. أحسنت.');
+  const ws=weightSeries();if(ws.length>=2){const a=ws[0],b=ws[ws.length-1];const dl=Math.round((b[1]-a[1])*10)/10;if(isFinite(dl))out.push('تغيّر وزنك '+(dl>0?'+':'')+dl+' كجم منذ أول قراءة مسجلة.')}
+  return '<div class="card"><h3 style="font-size:20px">مراجعة الأسبوع</h3>'+out.map(x=>'<p style="font-size:14px;margin:8px 0 0">'+esc(x)+'</p>').join('')+'<p class="note" style="margin-top:10px">مراجعة تلقائية من أرقامك على جهازك، بدون إنترنت.</p></div>';
+}
+function prof_days_per_week(){try{const p=JSON.parse(localStorage.getItem('abushuaib_profile_v1')||'null');return Math.max(2,Math.min(6,+(p&&p.program&&p.program.days&&p.program.days.length)||4))}catch(e){return 4}}
 async function genReview(){
   const w=$('#reviewWrap');if(!sample){toast('المراجعة الذكية مش متاحة دلوقتي');return}
-  w.querySelector('.card')?.insertAdjacentHTML('beforeend','<p class="note" id="revWait">Claude بيراجع أسبوعك…</p>');
+  w.querySelector('.card')?.insertAdjacentHTML('beforeend','<p class="note" id="revWait">جاري مراجعة أسبوعك…</p>');
   try{
     let days=0,kc=0,pr=0,stp=0,tr=0;const names=[];
     for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);const t=totals(k);if(t.kc){days++;kc+=t.kc;pr+=t.p}stp+=+(S.days[k]?.steps||0);if(S.days[k]?.done){tr++;names.push(PLANS[S.days[k].plan]?.t||'')}}
@@ -1170,7 +1192,7 @@ async function genReview(){
     S.review={week:wkey(),summary:String(r?.summary||''),proposals:clean,applied:{},ignored:{},at:new Date().toISOString()};
     putSettings();renderReview();
     if(!clean.length)toast('Claude شايف إن أسبوعك ماشي كويس، مفيش تعديلات');
-  }catch(e){const x=$('#revWait');if(x)x.textContent=e?.code==='not_granted'?'لازم توافق إن الصفحة تسأل Claude.':'حصلت مشكلة. جرّب تاني بعد شوية.';else toast('حصلت مشكلة في المراجعة')}
+  }catch(e){const x=$('#revWait');if(x)x.textContent=e?.code==='not_granted'?'لازم توافق على استخدام الذكاء الاصطناعي.':'حصلت مشكلة. جرّب تاني بعد شوية.';else toast('حصلت مشكلة في المراجعة')}
 }
 function applyProposal(i){const r=S.review;if(!r||!r.proposals[i])return;const c=r.proposals[i].change;SET[c.key]=c.value;applySettings();r.applied[i]=true;putSettings();renderAll();toast('اتطبّق: '+KEYLBL[c.key]+' بقت '+c.value)}
 function ignoreProposal(i){const r=S.review;if(!r)return;r.ignored[i]=true;putSettings();renderReview()}
@@ -1655,7 +1677,7 @@ show('home');
     var pr=prof.program,h='';
     if(!pr){
       h='<div class="card"><h3 style="font-size:20px">برنامج '+esc(prof.name)+' الشخصي</h3>'
-       +'<p class="note">برنامج تمرين متبني على جسمك وهدفك، وأدق لو سجّلت فحص InBody.</p>'
+       +'<p class="note">برنامج تمرين مبني على جسمك وهدفك، وأدق لو سجّلت فحص InBody.</p>'
        +'<button class="btn btn-acc btn-wide" id="p1make" style="margin-top:10px">اعمل برنامجي</button></div>';
     }else{
       h='<div class="card"><div class="spread"><h3 style="font-size:20px">برنامج '+esc(prof.name)+'</h3>'
@@ -1969,6 +1991,6 @@ setInterval(check,20000);
 window.waPrayCheck=check;
 })();
 </script>
-<script src="health.js?v=1"></script><script src="menu.js?v=1"></script><script src="preg.js?v=1"></script><script src="cycle.js?v=1"></script><script src="fem.js?v=1"></script><script src="p2.js?v=15"></script>
+<script src="health.js?v=1"></script><script src="menu.js?v=1"></script><script src="preg.js?v=1"></script><script src="cycle.js?v=1"></script><script src="fem.js?v=2"></script><script src="p2.js?v=15"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
