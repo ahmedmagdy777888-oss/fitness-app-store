@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=16"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clip-chestpress.js?v=4"></script><script src="clip-cablerow.js?v=4"></script><script src="clip-neutralpd.js?v=4"></script><script src="clip-lateral.js?v=4"></script><script src="clip-pushdown.js?v=4"></script><script src="clip-hammer.js?v=4"></script><script src="clip-extrot.js?v=4"></script><script src="clip-incline.js?v=4"></script><script src="clip-pulldown.js?v=4"></script><script src="clip-curl.js?v=4"></script><script src="clip-facepull.js?v=4"></script><script src="clip-legcurl.js?v=4"></script><script src="clip-lunge.js?v=4"></script><script src="clip-calf.js?v=4"></script><script src="clip-plank.js?v=4"></script><script src="clip-squat.js?v=4"></script><script src="clip-hipthrust.js?v=4"></script><script src="clip-legext.js?v=4"></script><script src="clip-kneeraise.js?v=4"></script><script src="clip-cardio.js?v=4"></script><script>window.SUPABASE_URL="https://tdehtavbbpobgozvhaue.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_WoIITBJ7-U_p3Xka-EzWag_KvZbXSaf";</script><script src="supabase.js?v=10"></script><script src="i18n.js?v=17"></script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>وأعدّوا</title>
 <meta name="theme-color" content="#0E1517" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#F1F6F5" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -611,10 +611,10 @@ const EVE=['مساء الفل يا بطل','مسا الخير يا وحش','مس
 const QUOTES=['«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍّ خير» رواه مسلم','مش لازم تبقى مثالي يا باشا، المهم ما تفوّتش.','الكرش ده ليه آخر، وآخره قريب إن شاء الله','البروتين ده صاحبك، خليه جنبك طول اليوم','خطوة خطوة، والميزان هيضحكلك قريب.','اللي يصحى الفجر ويروح الجيم، ده بطل ومحدش يقدر عليه.','شوية مشي بعد التمرين وهتشكرني بعدين'];
 
 /* ---------- store ---------- */
-const S={days:{},weights:{},db:null,ready:false,favs:[],inbodyDb:{},review:null};
+const S={days:{},weights:{},db:null,ready:false,favs:[],inbodyDb:{},review:null,prs:{}};
 const LS='abushuaib_v1';
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days:S.days,weights:S.weights,settings:SET,favs:S.favs,inbody:S.inbodyDb,review:S.review}))}catch(e){}}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.days=j.days||{};S.weights=j.weights||{};if(j.settings)SET=Object.assign({},DEF,j.settings);S.favs=j.favs||[];S.inbodyDb=j.inbody||{};S.review=j.review||null}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({days:S.days,weights:S.weights,settings:SET,favs:S.favs,inbody:S.inbodyDb,review:S.review,prs:S.prs}))}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.days=j.days||{};S.weights=j.weights||{};if(j.settings)SET=Object.assign({},DEF,j.settings);S.favs=j.favs||[];S.inbodyDb=j.inbody||{};S.review=j.review||null;S.prs=j.prs||{}}}catch(e){}}
 loadLocal();applySettings();
 loadLocal();
 const clone=x=>JSON.parse(JSON.stringify(x||{}));
@@ -637,10 +637,10 @@ async function putWeight(k,kg){
   db.collection('days').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=clone(d.data()));
     for(const k in timers){if(S.days[k])m[k]=S.days[k]} S.days=m;saveLocal();renderAll(true)},()=>{});
   db.collection('weights').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=clone(d.data()));S.weights=m;saveLocal();renderAll(true)},()=>{});
-  db.doc('meta/settings').onSnapshot(d=>{if(d.exists){const v=d.data()||{};if(v.settings)SET=Object.assign({},DEF,v.settings);if(v.favs)S.favs=v.favs;if(v.review!==undefined)S.review=v.review;applySettings();saveLocal();renderAll(true)}},()=>{});
+  db.doc('meta/settings').onSnapshot(d=>{if(d.exists){const v=d.data()||{};if(v.settings)SET=Object.assign({},DEF,v.settings);if(v.favs)S.favs=v.favs;if(v.review!==undefined)S.review=v.review;if(v.prs)S.prs=v.prs;applySettings();saveLocal();renderAll(true)}},()=>{});
   db.collection('inbody').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>m[d.id]=clone(d.data()));S.inbodyDb=m;saveLocal();renderAll(true)},()=>{});
 })();
-let setT;function putSettings(){saveLocal();if(!S.db)return;clearTimeout(setT);setT=setTimeout(()=>{S.db.doc('meta/settings').set({settings:SET,favs:S.favs,review:S.review}).catch(e=>toast('الإعدادات ما اتحفظتش على السحابة، بس متسجلة على جهازك.'))},400)}
+let setT;function putSettings(){saveLocal();if(!S.db)return;clearTimeout(setT);setT=setTimeout(()=>{S.db.doc('meta/settings').set({settings:SET,favs:S.favs,review:S.review,prs:S.prs}).catch(e=>toast('الإعدادات ما اتحفظتش على السحابة، بس متسجلة على جهازك.'))},400)}
 function putInBody(entry){S.inbodyDb[entry.date]=entry;saveLocal();renderAll();if(S.db){S.db.doc('inbody/'+entry.date).set(entry).catch(e=>toast('الفحص متسجل على جهازك بس. اتأكد من النت.'))}}
 
 /* ---------- helpers ---------- */
@@ -703,10 +703,19 @@ function suggestFor(id){const e=EX[id];if(!e||e.cardio)return null;
   const ks=Object.keys(S.days).filter(k=>k<todayK).sort().reverse();
   for(const k of ks){const sets=S.days[k]?.sets?.[id];if(!sets)continue;const ds=sets.filter(x=>x.d&&+x.w);if(!ds.length)continue;
     const w=Math.max(...ds.map(x=>+x.w));const[lo,hi]=repRange(e.r);const inc=w>=20?2.5:1;
-    if(ds.every(x=>(+x.r||0)>=hi))return{txt:'المرة اللي فاتت كمّلت كل المجموعات على '+w+' كجم · زوّد لـ '+(w+inc)+' كجم النهاردة',up:true};
+    const ready=day(todayK).ready;
+    if(ds.every(x=>(+x.r||0)>=hi)){
+      if(ready==='tired')return{txt:'يومك تعبان؟ ثبّت على '+w+' كجم وخلّص مجموعاتك بس',up:false};
+      return{txt:(ready==='strong'?'يومك قوي، يلا بينا: ':'المرة اللي فاتت كمّلت كل المجموعات على '+w+' كجم · ')+'زوّد لـ '+(w+inc)+' كجم النهاردة',up:true}}
     if(ds.some(x=>(+x.r||0)<lo))return{txt:'آخر مرة: '+w+' كجم · ثبّت الوزن وركّز توصل لكل العدّات',up:false};
     return{txt:'آخر مرة: '+w+' كجم · نفس الوزن وحاول تزود عدّة أو اتنين',up:false}}
   return null}
+/* PRs: best estimated 1RM per exercise */
+function recordPR(id,w,r){w=+w;r=+r;if(!(w>0)||!(r>0)||EX[id]?.cardio)return false;
+  const e=Math.round(w*(1+r/30)*10)/10;const cur=S.prs[id];
+  if(cur&&cur.e>=e)return false;
+  S.prs[id]={e,w,r,d:todayK};saveLocal();putSettings();return true}
+function prLine(id){const p=S.prs[id];if(!p)return'';return 'رقمك القياسي: '+p.w+' كجم × '+p.r+' ('+p.d+')'}
 function renderTrain(){
   const dow=new Date().getDay();if(!plan)plan=SCHED[dow]||'upperA';
   const isToday=SCHED[dow]===plan;
@@ -714,6 +723,13 @@ function renderTrain(){
   $('#trSub').textContent=isToday?'جدول النهاردة':(SCHED[dow]?'مش تمرين النهاردة':'النهاردة راحة');
   $('#planChips').innerHTML=Object.keys(PLANS).map(k=>`<button class="chip" aria-pressed="${k===plan}" data-plan="${k}">${PLANS[k].t}</button>`).join('');
   const d=day(todayK);const body=$('#trBody');body.innerHTML='';
+  if(isToday&&!d.done){
+    const anySet=Object.values(d.sets||{}).some(a=>a&&a.some(x=>x.d));
+    if(!anySet){const rb=document.createElement('div');rb.className='card';rb.style.textAlign='center';
+      rb.innerHTML=`<span class="lbl">إزيك النهاردة؟</span><div class="row" style="justify-content:center;margin-top:8px">`
+        +[['tired','مرهق'],['normal','عادي'],['strong','جاهز']].map(x=>`<button class="chip" aria-pressed="${d.ready===x[0]}" data-ready="${x[0]}">${x[1]}</button>`).join('')
+        +`</div>${d.ready?`<p class="note" style="margin-top:8px">${{tired:'تمام، هنخفف النهاردة. المهم تحضر.',normal:'جميل، يلا على الخطة.',strong:'يومك يا وحش. زوّد لما التطبيق يقولك.'}[d.ready]}</p>`:''}`;
+      body.appendChild(rb)}}
   if(!SCHED[dow]&&!isToday){const n=document.createElement('div');n.className='card restday';n.innerHTML=`<h2>النهاردة راحة يا باشا</h2><p class="lbl" style="margin-top:6px">لو حابب تتمرن برضه، التمرين اللي تحت جاهز.</p>`;body.appendChild(n)}
   PLANS[plan].l.forEach((id,idx)=>{
     const e=EX[id];const sets=d.sets?.[id]||[];const all=Array.from({length:e.s},(_,i)=>sets[i]||{w:'',r:'',d:false});
@@ -742,14 +758,14 @@ function setField(id,i,f,v){const d=day(todayK);d.sets=d.sets||{};const n=EX[id]
 /* rest timer */
 let tEnd=0,tInt=null;
 function startTimer(sec){if(!sec)return;tEnd=Date.now()+sec*1000;$('#timer').hidden=false;clearInterval(tInt);upd();tInt=setInterval(upd,250)}
-function upd(){const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$('#tLeft').textContent=Math.floor(left/60)+':'+pad(left%60);if(!left){clearInterval(tInt);$('#timer').hidden=true;try{navigator.vibrate?.([200,100,200])}catch(e){}toast('يلا يا وحش، المجموعة الجاية')}}
+function upd(){const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$('#tLeft').textContent=Math.floor(left/60)+':'+pad(left%60);if(!left){clearInterval(tInt);$('#timer').hidden=true;try{navigator.vibrate?.([200,100,200])}catch(e){}try{const ac=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());[0,180].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,ac.currentTime+t/1000);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(t+150)/1000);o.start(ac.currentTime+t/1000);o.stop(ac.currentTime+(t+150)/1000)})}catch(e){}toast('يلا يا وحش، المجموعة الجاية')}}
 $('#tSkip').onclick=()=>{clearInterval(tInt);$('#timer').hidden=true};
 $('#tAdd').onclick=()=>{tEnd+=15000;upd()};
 
 /* how sheet */
 function openHow(id){
   const e=EX[id];const s=$('#sheetIn');
-  s.innerHTML=`<div class="big"></div><h2>${esc(e.n)}</h2><span class="tag">${esc(e.m)}</span><span class="tag num">${e.cardio?e.r:e.s+' × '+e.r}</span><h3 style="font-size:18px;margin-top:14px">الأداء الصح</h3><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="font-size:18px;margin-top:10px;color:var(--warn)">ابعد عن</h3><ul>${e.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.k?`<div class="quote" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;color:var(--warn)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span style="color:var(--fg)">${esc(e.k)}</span></div>`:''}<button class="btn btn-ghost btn-wide" style="margin-top:14px" id="closeSheet">تمام</button>`;
+  s.innerHTML=`<div class="big"></div><h2>${esc(e.n)}</h2><span class="tag">${esc(e.m)}</span><span class="tag num">${e.cardio?e.r:e.s+' × '+e.r}</span>${prLine(id)?`<span class="tag num" style="color:var(--acc2,#c9a227)">🏆 ${esc(prLine(id))}</span>`:''}<h3 style="font-size:18px;margin-top:14px">الأداء الصح</h3><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="font-size:18px;margin-top:10px;color:var(--warn)">ابعد عن</h3><ul>${e.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.k?`<div class="quote" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;color:var(--warn)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span style="color:var(--fg)">${esc(e.k)}</span></div>`:''}<button class="btn btn-ghost btn-wide" style="margin-top:14px" id="closeSheet">تمام</button>`;
   s.querySelector('.big').appendChild(mkAnim(e.a,id));$('#sheet').hidden=false;
 }
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.id==='closeSheet')$('#sheet').hidden=true});
@@ -986,7 +1002,7 @@ function saveSettings(){
   applySettings();putSettings();renderAll();$('#sheet').hidden=true;toast('اتحفظت الأهداف');
 }
 function exportJson(){
-  const data={app:'abu-shuaib',v:2,exportedAt:new Date().toISOString(),settings:SET,days:S.days,weights:S.weights,favs:S.favs,inbody:Object.values(S.inbodyDb||{}),review:S.review};
+  const data={app:'abu-shuaib',v:2,exportedAt:new Date().toISOString(),settings:SET,days:S.days,weights:S.weights,favs:S.favs,inbody:Object.values(S.inbodyDb||{}),review:S.review,prs:S.prs};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='abu-shuaib-backup-'+todayK+'.json';a.click();toast('النسخة نزلت');
 }
 async function importJson(file){
@@ -994,7 +1010,7 @@ async function importJson(file){
     const j=JSON.parse(await file.text());
     if(!j||typeof j!=='object'||(!j.days&&!j.weights)){toast('الملف ده مش نسخة من التطبيق');return}
     if(!confirm('الاستيراد هيستبدل البيانات الحالية بالنسخة دي. متأكد؟'))return;
-    S.days=j.days||{};S.weights=j.weights||{};if(j.settings)SET=Object.assign({},DEF,j.settings);S.favs=j.favs||[];S.inbodyDb={};(j.inbody||[]).forEach(e=>{if(e&&e.date)S.inbodyDb[e.date]=e});S.review=j.review||null;
+    S.days=j.days||{};S.weights=j.weights||{};if(j.settings)SET=Object.assign({},DEF,j.settings);S.favs=j.favs||[];S.inbodyDb={};(j.inbody||[]).forEach(e=>{if(e&&e.date)S.inbodyDb[e.date]=e});S.review=j.review||null;S.prs=j.prs||{};
     applySettings();saveLocal();
     if(S.db){try{for(const k in S.days)await S.db.doc('days/'+k).set(clone(S.days[k]));for(const k in S.weights)await S.db.doc('weights/'+k).set(clone(S.weights[k]));for(const k in S.inbodyDb)await S.db.doc('inbody/'+k).set(clone(S.inbodyDb[k]));await S.db.doc('meta/settings').set({settings:SET,favs:S.favs,review:S.review})}catch(e){toast('اتحفظ على جهازك، بس المزامنة مع السحابة وقفت عند خطأ')}}
     renderAll();$('#sheet').hidden=true;toast('رجّعنا النسخة');
@@ -1017,8 +1033,9 @@ document.addEventListener('click',ev=>{
   if(b.classList.contains('tab'))return show(b.dataset.v);
   if(b.dataset.go)return show(b.dataset.go);
   if(b.dataset.plan){plan=b.dataset.plan;return renderTrain()}
+  if(b.dataset.ready){const d=day(todayK);d.ready=b.dataset.ready;putDay(todayK,d);return renderTrain()}
   if(b.dataset.how)return openHow(b.dataset.how);
-  if(b.classList.contains('chk')){const id=b.dataset.ex,i=+b.dataset.i;const d=day(todayK);const cur=d.sets?.[id]?.[i]?.d;const nd=setField(id,i,'d',!cur);if(!cur&&!EX[id].cardio)startTimer(EX[id].rest);renderTrain();return}
+  if(b.classList.contains('chk')){const id=b.dataset.ex,i=+b.dataset.i;const d=day(todayK);const cur=d.sets?.[id]?.[i]?.d;const nd=setField(id,i,'d',!cur);if(!cur&&!EX[id].cardio){startTimer(EX[id].rest);const st=nd.sets[id][i];if(recordPR(id,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}renderTrain();return}
   if(b.id==='finish'){const d=day(todayK);d.done=true;d.plan=plan;d.finishedAt=new Date().toISOString();putDay(todayK,d);if(SCHED[new Date().getDay()]!==plan){for(let i=1;i<=2;i++){const dd=new Date();dd.setDate(dd.getDate()-i);const dk=dkey(dd);if(SCHED[dd.getDay()]===plan&&!S.days[dk]?.done){const md=day(dk);md.done=true;md.plan=plan;md.madeUp=todayK;putDay(dk,md);break}}}toast('عااش يا بطل! النهاردة اتقفل');renderAll();return}
   if(b.dataset.cat){cat=b.dataset.cat;return renderFood()}
   if(b.dataset.add!==undefined){let f;if(b.dataset.q){f=[].concat(...Object.values(FOOD)).find(x=>x[0]===b.dataset.q)}else{f=FOOD[cat][+b.dataset.add]}if(f)return addMeal(f[0],f[1],f[2]);return}
