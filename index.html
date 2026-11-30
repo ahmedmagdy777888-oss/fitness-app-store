@@ -1668,6 +1668,99 @@ mount();
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.tab'))setTimeout(rec,60)});
 })();
 </script>
+<script>
+/* intake questionnaire: staged, skippable, resumable. Stored locally (wa_intake_v1, not cloud-synced). Only planning fields are copied to the profile. */
+(function(){
+var K='wa_intake_v1',PK='abushuaib_profile_v1',en=window.I18N&&I18N.lang==='en';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ld(){try{return JSON.parse(localStorage.getItem(K)||'null')||{step:0,a:{}}}catch(e){return{step:0,a:{}}}}
+function sv(d){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+var L=function(a,b){return en?b:a};
+var STEPS=5;
+var DAYS=[['sat',L('السبت','Sat')],['sun',L('الأحد','Sun')],['mon',L('الاثنين','Mon')],['tue',L('الثلاثاء','Tue')],['wed',L('الأربعاء','Wed')],['thu',L('الخميس','Thu')],['fri',L('الجمعة','Fri')]];
+var Q={
+ 1:{t:L('عنك','About you'),f:[
+  {k:'age',l:L('العمر','Age'),y:'num',min:10,max:90},
+  {k:'sex',l:L('الجنس','Sex'),y:'one',o:[['m',L('ذكر','Male')],['f',L('أنثى','Female')]]},
+  {k:'h',l:L('الطول (سم)','Height (cm)'),y:'num',min:120,max:230},
+  {k:'w',l:L('الوزن (كجم)','Weight (kg)'),y:'num',min:30,max:300,step:0.1},
+  {k:'job',l:L('طبيعة يومك','Daily activity'),y:'one',o:[['sed',L('جلوس أغلب اليوم','Mostly sitting')],['lt',L('حركة خفيفة','Light movement')],['act',L('حركة ووقوف كثير','On my feet a lot')]]}]},
+ 2:{t:L('هدفك وخبرتك','Goal and experience'),f:[
+  {k:'goal',l:L('هدفك الأساسي','Main goal'),y:'one',o:[['cut',L('تنشيف وحرق دهون','Lose fat')],['build',L('زيادة عضل','Build muscle')],['recomp',L('لياقة وثبات','Fitness and maintenance')],['str',L('قوة','Strength')],['health',L('صحة عامة','General health')]]},
+  {k:'exp',l:L('خبرتك في التمرين','Training experience'),y:'one',o:[['new',L('مبتدئ','Beginner')],['y1',L('أقل من سنة','Under 1 year')],['y3',L('1 إلى 3 سنوات','1 to 3 years')],['y3p',L('أكثر من 3 سنوات','Over 3 years')]]},
+  {k:'why',l:L('ما الذي يهمك أكثر؟ (اختياري)','What matters most to you? (optional)'),y:'txt',max:120}]},
+ 3:{t:L('جدولك','Your schedule'),f:[
+  {k:'dpw',l:L('كم يوم تقدر تتمرن في الأسبوع؟','Training days per week'),y:'one',o:[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']]},
+  {k:'days',l:L('أي أيام تناسبك؟','Which days suit you?'),y:'multi',o:DAYS},
+  {k:'time',l:L('الوقت المفضل للتمرين','Preferred training time'),y:'one',o:[['am',L('الصباح','Morning')],['noon',L('الظهر','Midday')],['pm',L('العصر','Afternoon')],['eve',L('المساء','Evening')],['night',L('الليل','Late night')],['flex',L('متغير','It varies')]]},
+  {k:'len',l:L('مدة الجلسة','Session length'),y:'one',o:[['30',L('30 دقيقة','30 min')],['45',L('45 دقيقة','45 min')],['60',L('60 دقيقة','60 min')],['75',L('75 دقيقة أو أكثر','75+ min')]]}]},
+ 4:{t:L('مكانك وأدواتك','Place and equipment'),f:[
+  {k:'where',l:L('أين تتمرن؟','Where do you train?'),y:'one',o:[['gym',L('نادٍ مجهز','Full gym')],['home',L('البيت بدمبلز','Home with dumbbells')],['body',L('البيت بوزن الجسم','Home, bodyweight')]]},
+  {k:'cardio',l:L('أي كارديو تفضل؟','Cardio you like'),y:'multi',o:[['tread',L('مشاية','Treadmill')],['bike',L('دراجة','Bike')],['ellip',L('إليبتيكال','Elliptical')],['row',L('جهاز تجديف','Rower')],['stair',L('سلم كهربائي','Stair climber')],['rope',L('نط الحبل','Jump rope')],['swim',L('سباحة','Swimming')],['walk',L('مشي أو جري في الخارج','Outdoor walk or run')]]}]},
+ 5:{t:L('عاداتك','Your habits'),f:[
+  {k:'meals',l:L('عدد وجباتك في اليوم','Meals per day'),y:'one',o:[['2','2'],['3','3'],['4','4'],['5','5+']]},
+  {k:'out',l:L('كم مرة تأكل خارج البيت أسبوعياً؟','Eating out per week'),y:'one',o:[['0',L('نادراً','Rarely')],['2',L('1 إلى 3','1 to 3')],['5',L('4 أو أكثر','4 or more')]]},
+  {k:'sl',l:L('ساعات نومك المعتادة','Usual hours of sleep'),y:'one',o:[['5',L('أقل من 6','Under 6')],['6.5','6-7'],['8','7-9'],['9.5',L('أكثر من 9','Over 9')]]},
+  {k:'inj',l:L('إصابات أو آلام تحتاج مراعاتها (اختياري، تبقى على جهازك فقط)','Injuries or pain to work around (optional, stays on this device)'),y:'txt',max:160}]}
+};
+function val(d,k){return d.a[k]}
+function field(f,d){
+  var v=val(d,f.k),h='<div style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">'+f.l+'</div>';
+  if(f.y==='num')h+='<input class="inp num" data-f="'+f.k+'" type="number" inputmode="decimal" '+(f.step?'step="'+f.step+'" ':'')+'min="'+f.min+'" max="'+f.max+'" value="'+(v==null?'':esc(v))+'">';
+  else if(f.y==='txt')h+='<input class="inp" data-f="'+f.k+'" maxlength="'+f.max+'" value="'+esc(v||'')+'">';
+  else{var multi=f.y==='multi';h+='<div class="row" style="flex-wrap:wrap;gap:6px" data-g="'+f.k+'" data-m="'+(multi?1:0)+'">';
+    f.o.forEach(function(o){var on=multi?(v||[]).indexOf(o[0])>-1:v===o[0];h+='<button type="button" class="btn" data-o="'+o[0]+'" style="padding:8px 12px;font-size:13.5px'+(on?';outline:2px solid var(--acc,#2e7d32);font-weight:700':'')+'">'+o[1]+'</button>'});h+='</div>'}
+  return h+'</div>';
+}
+function collect(d,step){
+  var s=$('sheetIn');if(!s)return;
+  Q[step].f.forEach(function(f){
+    if(f.y==='num'||f.y==='txt'){var el=s.querySelector('[data-f="'+f.k+'"]');if(!el)return;var x=el.value.trim();if(f.y==='num'){x=+x;if(!x||x<f.min||x>f.max)delete d.a[f.k];else d.a[f.k]=x}else if(x)d.a[f.k]=x.slice(0,f.max);else delete d.a[f.k]}
+  });
+}
+function openSheet(){
+  var d=ld(),st=Math.min(Math.max(d.step||0,0),STEPS-1)+1,q=Q[st],s=$('sheetIn');if(!s)return;
+  var h='<h2>'+L('تعرّف عليك','Get to know you')+'</h2><p class="note">'+L('الخطوة','Step')+' '+st+' / '+STEPS+' · '+q.t+'. '+L('كل الأسئلة اختيارية وتقدر توقف وتكمل لاحقاً. تبقى إجاباتك على جهازك.','Every question is optional and you can stop and resume later. Answers stay on your device.')+'</p><div class="bar"><i style="width:'+Math.round((st-1)/STEPS*100)+'%"></i></div>';
+  q.f.forEach(function(f){h+=field(f,d)});
+  h+='<div class="row" style="gap:8px;margin-top:16px">'+(st>1?'<button class="btn btn-ghost" id="inBack" style="flex:1">'+L('رجوع','Back')+'</button>':'')+'<button class="btn btn-acc" id="inNext" style="flex:2">'+(st<STEPS?L('التالي','Next'):L('إنهاء','Finish'))+'</button></div>'
+   +'<button class="btn btn-ghost btn-wide" id="inLater" style="margin-top:8px">'+L('أكمل لاحقاً','Continue later')+'</button>'
+   +'<p class="note" style="margin-top:8px">'+L('معلومات عامة للياقة وليست نصيحة طبية.','General fitness information, not medical advice.')+'</p>';
+  s.innerHTML=h;$('sheet').hidden=false;
+  s.querySelectorAll('[data-g]').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('[data-o]');if(!b)return;var k=g.getAttribute('data-g'),o=b.getAttribute('data-o'),dd=ld();collect(dd,st);
+    if(g.getAttribute('data-m')==='1'){var a=dd.a[k]||[],i=a.indexOf(o);if(i>-1)a.splice(i,1);else a.push(o);dd.a[k]=a}else{if(dd.a[k]===o)delete dd.a[k];else dd.a[k]=o}
+    dd.step=st-1;sv(dd);openSheet()})});
+  $('inLater').onclick=function(){var dd=ld();collect(dd,st);dd.step=st-1;sv(dd);$('sheet').hidden=true;render()};
+  var bk=$('inBack');if(bk)bk.onclick=function(){var dd=ld();collect(dd,st);dd.step=st-2;sv(dd);openSheet()};
+  $('inNext').onclick=function(){var dd=ld();collect(dd,st);if(st<STEPS){dd.step=st;sv(dd);openSheet()}else{dd.step=STEPS-1;dd.done=1;sv(dd);apply(dd);summary(dd)}};
+}
+function apply(d){
+  try{var p=JSON.parse(localStorage.getItem(PK)||'null');if(!p)return;var a=d.a;
+    if(a.age)p.age=a.age;if(a.sex)p.sex=a.sex;if(a.goal&&/^(cut|build|recomp)$/.test(a.goal))p.goal=a.goal;else if(a.goal==='str')p.goal='build';else if(a.goal==='health')p.goal='recomp';
+    if(a.dpw)p.daysW=(+a.dpw>=4?4:3);if(a.time)p.trainTime=a.time;if(a.exp)p.exp=a.exp;if(a.w&&!p.w0)p.w0=a.w;
+    localStorage.setItem(PK,JSON.stringify(p))}catch(e){}
+  try{var sl=JSON.parse(localStorage.getItem('wa_sleep_v1')||'null')||{log:{}};if(d.a.age){sl.age=d.a.age;localStorage.setItem('wa_sleep_v1',JSON.stringify(sl))}}catch(e){}
+}
+function summary(d){
+  var a=d.a,s=$('sheetIn');
+  s.innerHTML='<h2>'+L('تم حفظ بياناتك','Your answers are saved')+'</h2><p class="note">'+L('سنستخدمها لبناء برنامجك. البرنامج الحالي يدعم 3 أو 4 أيام، ويتطور بحسب إجاباتك (اختيار نظام التمرين وأيامك الفعلية قيد الإضافة).','We will use them to build your plan. The current builder supports 3 or 4 days; split choice and your exact days are being added.')+'</p>'
+   +'<button class="btn btn-acc btn-wide" id="inBuild" style="margin-top:12px">'+L('ابنِ برنامجي الآن','Build my plan now')+'</button>'
+   +'<button class="btn btn-ghost btn-wide" id="inClose" style="margin-top:8px">'+L('إغلاق','Close')+'</button>'
+   +'<button class="btn btn-ghost btn-wide" id="inDel" style="margin-top:8px;color:var(--warn)">'+L('حذف إجابات الاستبيان','Delete my questionnaire answers')+'</button>';
+  $('inClose').onclick=function(){$('sheet').hidden=true;render()};
+  $('inBuild').onclick=function(){$('sheet').hidden=true;render();var b=$('p1make');if(b)setTimeout(function(){b.click()},150);else location.reload()};
+  $('inDel').onclick=function(){if(confirm(L('حذف كل إجابات الاستبيان من هذا الجهاز؟','Delete all questionnaire answers from this device?'))){localStorage.removeItem(K);$('sheet').hidden=true;render()}};
+}
+function render(){
+  var hv=$('v-home');if(!hv)return;var c=$('intakeCard');
+  if(!c){c=document.createElement('div');c.id='intakeCard';c.className='card';var ref=$('sleepHome');hv.insertBefore(c,ref||null)}
+  var d=ld();
+  if(d.done){c.innerHTML='<div class="spread"><span class="lbl">'+L('استبيان التعارف','Your profile questionnaire')+'</span><button class="btn btn-ghost" id="inOpen" style="padding:6px 12px;font-size:13px">'+L('تعديل','Edit')+'</button></div>';$('inOpen').onclick=function(){var dd=ld();dd.step=0;sv(dd);openSheet()}}
+  else{var n=Math.min(d.step||0,STEPS-1);c.innerHTML='<h3 style="font-size:18px">'+L('عرّفنا بنفسك لنبني برنامجاً يناسبك','Tell us about you so we can fit your plan')+'</h3><p class="note" style="margin-top:2px">'+STEPS+' '+L('خطوات قصيرة، كلها اختيارية.','short steps, all optional.')+'</p><button class="btn btn-acc btn-wide" id="inOpen" style="margin-top:8px">'+(n?L('أكمل الاستبيان','Continue'):L('ابدأ الاستبيان','Start'))+'</button>';$('inOpen').onclick=openSheet}
+}
+render();
+})();
+</script>
 <script src="p2.js?v=15"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
