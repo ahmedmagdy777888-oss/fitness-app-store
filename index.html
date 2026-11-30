@@ -1240,6 +1240,8 @@ function openSettings(){
   <p class="note" id="pushState" style="margin-top:6px"></p>
   <h3 style="font-size:17px;margin-top:18px">الشكل</h3>
   <div class="seg" style="margin-top:8px">${th('auto')}${th('light')}${th('dark')}</div>
+  <div class="note" style="margin-top:10px">الوضع (يغيّر اللون)</div>
+  <div class="seg" style="margin-top:6px"><button data-sex="male" aria-pressed="${(localStorage.getItem('wa_sex')||'')==='male'}">ذكر</button><button data-sex="female" aria-pressed="${(localStorage.getItem('wa_sex')||'')==='female'}">أنثى</button></div>
   <h3 style="font-size:17px;margin-top:18px">اللغة / Language</h3>
   <div class="seg" style="margin-top:8px"><button data-lang="ar" aria-pressed="${(window.I18N?I18N.lang:'ar')==='ar'}">العربية</button><button data-lang="en" aria-pressed="${(window.I18N?I18N.lang:'ar')==='en'}">English</button></div>
   <h3 style="font-size:17px;margin-top:18px">اللهجة</h3>
@@ -1344,6 +1346,7 @@ document.addEventListener('click',ev=>{
   if(b.id==='impBtn')return $('#impFile').click();
   if(b.dataset.lang){if(window.I18N)I18N.set(b.dataset.lang);return}
   if(b.dataset.dialect){if(window.I18N)I18N.setDialect(b.dataset.dialect);return}
+  if(b.dataset.sex){localStorage.setItem('wa_sex',b.dataset.sex);document.documentElement.setAttribute('data-sex',b.dataset.sex);try{var _p=JSON.parse(localStorage.getItem('abushuaib_profile_v1')||'null');if(_p){_p.sex=b.dataset.sex;localStorage.setItem('abushuaib_profile_v1',JSON.stringify(_p))}}catch(e){}openSettings();return}
   if(b.dataset.theme){SET.theme=b.dataset.theme;applySettings();putSettings();openSettings();return}
   if(b.dataset.ai!==undefined){SET.ai=b.dataset.ai==='1';applySettings();putSettings();updateAiUi();openSettings();return}
   if(b.dataset.rmode){SET.ramadan=b.dataset.rmode;putSettings();openSettings();renderAll();return}
