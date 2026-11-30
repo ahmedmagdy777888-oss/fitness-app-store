@@ -1606,6 +1606,68 @@ show('home');
 })();
 </script>
 
-<script src="p2.js?v=14"></script>
+<script>
+/* sleep module: local-only storage (key wa_sleep_v1, never mirrored to the cloud blob) */
+(function(){
+var K='wa_sleep_v1',PK='abushuaib_profile_v1';
+var en=window.I18N&&I18N.lang==='en';
+var T=en?{h:'Sleep',sub:'Log last night. Your data stays on this device only.',bed:'Went to bed',wake:'Woke up',q:'How did you sleep?',save:'Save night',age:'Your age',tgt:'Target',avg:'7-night average',last:'Last night',hrs:'h',none:'No nights logged yet.',saved:'Night saved',del:'Delete sleep data',deld:'Sleep data deleted',conf:'Delete all sleep logs from this device?',qs:['Poor','Light','OK','Good','Great'],low:'Short on sleep lately. Keep today\'s training lighter: one set less per exercise and no max attempts.',ok:'Sleep is on target. Train as planned.',mid:'Sleep a little under target. Train as planned but watch your recovery.',note:'General wellness information, not medical advice.',trend:'Last 7 nights',nodata:'Log a few nights to see your trend.',streak:'nights logged in the last 7'}
+:{h:'النوم',sub:'سجّل نومك أمس. بياناتك تبقى على هذا الجهاز فقط.',bed:'وقت النوم',wake:'وقت الاستيقاظ',q:'كيف كان نومك؟',save:'حفظ الليلة',age:'عمرك',tgt:'الهدف',avg:'متوسط آخر 7 ليالي',last:'آخر ليلة',hrs:'ساعة',none:'لا توجد ليالٍ مسجلة بعد.',saved:'تم حفظ الليلة',del:'حذف بيانات النوم',deld:'تم حذف بيانات النوم',conf:'حذف كل سجلات النوم من هذا الجهاز؟',qs:['سيئ','خفيف','عادي','جيد','ممتاز'],low:'نومك قليل هذه الأيام. خفف تمرين اليوم: مجموعة أقل في كل تمرين ولا محاولات قصوى.',ok:'نومك على الهدف. تمرن حسب الخطة.',mid:'نومك أقل قليلاً من الهدف. تمرن حسب الخطة وانتبه لتعافيك.',note:'معلومات عامة للعافية وليست نصيحة طبية.',trend:'آخر 7 ليالي',nodata:'سجّل بضع ليالٍ لتظهر لك الاتجاهات.',streak:'ليالٍ مسجلة من آخر 7'};
+function ld(){try{return JSON.parse(localStorage.getItem(K)||'null')||{log:{}}}catch(e){return{log:{}}}}
+function sv(d){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+function prof(){try{return JSON.parse(localStorage.getItem(PK)||'null')||{}}catch(e){return{}}}
+function dk(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function mins(t){var p=(t||'').split(':');return p.length<2?null:(+p[0])*60+(+p[1])}
+function dur(bed,wake){var b=mins(bed),w=mins(wake);if(b==null||w==null)return null;var d=w-b;if(d<=0)d+=1440;return d/60}
+function age(){var a=+prof().age||+ld().age||0;return a}
+function target(){var a=age();if(!a)return 8;if(a<14)return 10;if(a<18)return 9;if(a>=65)return 7.5;return 8}
+function range(){var a=age();if(a&&a<14)return '9-11';if(a&&a<18)return '8-10';if(a>=65)return '7-8';return '7-9'}
+function last7(){var d=ld(),out=[],n=new Date();for(var i=6;i>=0;i--){var x=new Date(n);x.setDate(n.getDate()-i);var k=dk(x),e=d.log[k];out.push({k:k,h:e?dur(e.bed,e.wake):null,q:e?e.q:0})}return out}
+function stats(){var a=last7(),s=0,c=0;a.forEach(function(x){if(x.h!=null){s+=x.h;c++}});return{arr:a,avg:c?s/c:0,n:c}}
+function level(){var s=stats();if(s.n<2)return'none';var t=target();var d=t-s.avg;return d>=1.5?'low':d>=0.5?'mid':'ok'}
+function fmt(h){return (Math.round(h*10)/10)+' '+T.hrs}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function card(){
+  var d=ld(),s=stats(),k=dk(new Date()),cur=d.log[k]||{},t=target();
+  var bars='';s.arr.forEach(function(x,i){var hh=x.h==null?0:Math.min(12,x.h);var ht=Math.round(hh/12*70);var col=x.h==null?'var(--muted)':(x.h>=t-0.5?'var(--acc,#2e7d32)':(x.h>=t-1.5?'#d9a400':'#c0392b'));bars+='<rect x="'+(i*46+8)+'" y="'+(80-ht)+'" width="30" height="'+Math.max(ht,2)+'" rx="4" fill="'+col+'" opacity="'+(x.h==null?0.25:1)+'"/><text x="'+(i*46+23)+'" y="96" font-size="10" text-anchor="middle" fill="currentColor">'+(x.h==null?'-':(Math.round(x.h*10)/10))+'</text>'});
+  var lvl=level();var msg=lvl==='none'?T.nodata:T[lvl];
+  var qs='';for(var i=1;i<=5;i++)qs+='<button type="button" class="btn sq" data-q="'+i+'" style="flex:1;padding:8px 2px;font-size:13px'+((cur.q||3)===i?';outline:2px solid var(--acc,#2e7d32)':'')+'">'+T.qs[i-1]+'</button>';
+  return '<h3 style="font-size:20px">'+T.h+'</h3><p class="note" style="margin-top:2px">'+T.sub+'</p>'
+  +'<div class="row" style="margin-top:10px;gap:8px"><label class="grow"><span class="lbl">'+T.bed+'</span><input class="inp num" id="slBed" type="time" value="'+esc(cur.bed||'23:30')+'"></label><label class="grow"><span class="lbl">'+T.wake+'</span><input class="inp num" id="slWake" type="time" value="'+esc(cur.wake||'07:00')+'"></label></div>'
+  +'<div style="margin-top:10px"><span class="lbl">'+T.q+'</span><div class="row" id="slQ" style="gap:6px;margin-top:4px" data-sel="'+(cur.q||3)+'">'+qs+'</div></div>'
+  +'<div class="row" style="margin-top:10px;gap:8px;align-items:end"><label style="flex:1"><span class="lbl">'+T.age+'</span><input class="inp num" id="slAge" type="number" min="5" max="100" inputmode="numeric" value="'+(age()||'')+'"></label><button class="btn btn-acc" id="slSave" style="flex:1">'+T.save+'</button></div>'
+  +'<div class="spread" style="margin-top:12px"><span class="lbl">'+T.tgt+': '+range()+' '+T.hrs+'</span><span class="lbl">'+T.avg+': '+(s.n?fmt(s.avg):'-')+'</span></div>'
+  +'<svg viewBox="0 0 330 100" style="width:100%;margin-top:6px" role="img" aria-label="'+T.trend+'">'+bars+'</svg>'
+  +'<p class="note" id="slMsg" style="margin-top:6px">'+msg+'</p>'
+  +'<div class="spread" style="margin-top:6px"><span class="note">'+T.note+'</span><button class="btn" id="slDel" style="font-size:12px">'+T.del+'</button></div>';
+}
+function render(){var el=document.getElementById('sleepCard');if(el){el.innerHTML=card();wire()}rec()}
+function wire(){
+  var q=document.getElementById('slQ');if(q)q.addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(!b)return;q.setAttribute('data-sel',b.getAttribute('data-q'));[].forEach.call(q.querySelectorAll('[data-q]'),function(x){x.style.outline=x===b?'2px solid var(--acc,#2e7d32)':'none'})});
+  var sb=document.getElementById('slSave');if(sb)sb.onclick=function(){
+    var bed=document.getElementById('slBed').value,wk=document.getElementById('slWake').value;
+    if(dur(bed,wk)==null)return;
+    var d=ld();var a=+document.getElementById('slAge').value;if(a>=5&&a<=100)d.age=a;
+    d.log[dk(new Date())]={bed:bed,wake:wk,q:+q.getAttribute('data-sel')||3};
+    var keys=Object.keys(d.log).sort();while(keys.length>120)delete d.log[keys.shift()];
+    sv(d);render();var t=document.getElementById('toast');if(t){t.textContent=T.saved;t.hidden=false;setTimeout(function(){t.hidden=true},2000)}};
+  var dl=document.getElementById('slDel');if(dl)dl.onclick=function(){if(confirm(T.conf)){try{localStorage.removeItem(K)}catch(e){}render();var t=document.getElementById('toast');if(t){t.textContent=T.deld;t.hidden=false;setTimeout(function(){t.hidden=true},2000)}}};
+}
+function rec(){
+  var l=level();
+  var tr=document.getElementById('v-train');if(tr){var r=document.getElementById('sleepRec');
+    if(l==='none'||l==='ok'){if(r)r.remove()}else{if(!r){r=document.createElement('div');r.id='sleepRec';r.className='card';r.style.cssText='margin:8px 0;border:1px solid '+(l==='low'?'#c0392b':'#d9a400');tr.insertBefore(r,tr.firstChild)}r.textContent=T[l]}}
+  var hm=document.getElementById('sleepHome');if(hm){var s=stats();hm.innerHTML=s.n?('<div class="spread"><span class="lbl">'+T.h+'</span><b class="num">'+fmt(s.avg)+'</b></div><p class="note" style="margin:2px 0 0">'+T[level()==='none'?'nodata':level()]+'</p>'):('<div class="spread"><span class="lbl">'+T.h+'</span></div><p class="note" style="margin:2px 0 0">'+T.none+'</p>')}
+}
+function mount(){
+  var pv=document.getElementById('v-prog');if(pv&&!document.getElementById('sleepCard')){var c=document.createElement('div');c.className='card';c.id='sleepCard';var ref=document.getElementById('inbodyWrap');pv.insertBefore(c,ref||pv.lastChild)}
+  var hv=document.getElementById('v-home');if(hv&&!document.getElementById('sleepHome')){var h=document.createElement('div');h.className='card';h.id='sleepHome';hv.appendChild(h)}
+  render();
+}
+mount();
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.tab'))setTimeout(rec,60)});
+})();
+</script>
+<script src="p2.js?v=15"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script></body></html>
