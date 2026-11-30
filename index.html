@@ -629,7 +629,7 @@ function g2h(d){const j=Math.floor(d.getTime()/864e5)+2440588;let l=j-1948440+10
 function isRamadanDate(d){return g2h(d)[1]===9}
 function isRamadan(){return SET.ramadan==='on'||(SET.ramadan!=='off'&&isRamadanDate(new Date()))}
 function prayTimes(date,lat,lng){const j=jdOf(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
-  let isha=angleTime(0.833,j,lat,18/24);const mg=isha;isha=mg+(isRamadanDate(date)?120:90)/1440*24;
+  let isha=angleTime(0.833,j,lat,18/24);const mg=isha;isha=mg+((isRamadanDate(date)||SET.ramadan==='on')?120:90)/1440*24;
   const tz=-date.getTimezoneOffset()/60-lng/15;const f=h=>{if(isNaN(h))return null;h=(h+tz)%24;if(h<0)h+=24;let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}return[hh,mm]};
   return{fajr:f(angleTime(18.5,j,lat,5/24,true)),dhuhr:f(midDay(j,12/24)+2/60),asr:f(asrTime(j,lat,13/24)),maghrib:f(mg),isha:f(isha)}}
 const PRAYN={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
