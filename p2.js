@@ -263,8 +263,9 @@
     if(userId){
       w.innerHTML='<div class="spread" style="display:flex;align-items:center;gap:8px;margin-top:8px">'
         +'<span style="font-size:13.5px">سحابتك شغالة'+(uname?' · <b>'+esc(uname)+'</b>':'')+'</span>'
-        +'<span style="display:flex;gap:6px"><button class="btn btn-ghost" id="p2outSet" style="padding:6px 10px;font-size:12.5px">خروج</button>'
-        +'<button class="btn btn-ghost" id="p2delSet" style="padding:6px 10px;font-size:12.5px;color:var(--warn)">مسح حسابي وبياناتي</button></span></div>'
+        +'</div>'
+        +'<button class="btn btn-acc btn-wide" id="p2outSet" style="margin-top:10px">تسجيل الخروج</button>'
+        +'<div style="margin-top:8px"><button class="btn btn-ghost" id="p2delSet" style="padding:6px 10px;font-size:12.5px;color:var(--warn)">مسح حسابي وبياناتي</button></div>'
         +'<div style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">بريد الاسترجاع — لو نسيت كلمة السر يوصلك عليه لينك</div>'
         +'<div class="srow" style="grid-template-columns:1fr auto"><input class="inp" id="p2remail" type="email" dir="ltr" placeholder="name@email.com" value="'+esc(recoveryEmail||'')+'">'
         +'<button class="btn btn-acc" id="p2remsave" style="padding:8px 14px;font-size:13px;flex:none">احفظ</button></div></div>';
