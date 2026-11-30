@@ -7,6 +7,7 @@
   window.__p2v='gate6';
   var LSK='abushuaib_v1', PK='abushuaib_profile_v1';
   var sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  window.__sb=sb;window.p2GetUid=function(){return userId};
   var userId=null, uname=null, syncT=null, pullT=null, pendingU='', loginHandled=false, recoveryEmail='';
 
   function $(id){return document.getElementById(id)}
