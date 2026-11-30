@@ -32,6 +32,15 @@ var D={
 'اتشال من الخطة':'Removed from the plan','اتمسحت المجموعة':'Set cleared','امسح المجموعة':'Clear set','شيل التمرين من الخطة':'Remove exercise from plan','تمرين خاص':'Custom exercise',
 'حجم العضلات آخر 7 أيام':'Muscle volume, last 7 days','شارك أسبوعك':'Share your week','لسه مفيش مجموعات متسجلة الأسبوع ده. أول مجموعة تخلّصها هتظهر هنا.':'No sets logged this week yet. Your first finished set will show up here.',
 'اتنسخ ملخص الأسبوع':'Week summary copied','المشاركة مش متاحة على الجهاز ده':'Sharing is not available on this device',
+'أوقات الصلاة':'Prayer times','الفجر':'Fajr','الظهر':'Dhuhr','العصر':'Asr','المغرب':'Maghrib','العشاء':'Isha','الدمام':'Dammam',
+'الصلاة ووضع رمضان':'Prayer and Ramadan mode','رمضان: تلقائي':'Ramadan: auto','شغال':'On','متوقف':'Off','تحب تتمرن امتى؟':'When do you like to train?',
+'من غير موعد':'No set time','بعد الفجر':'After Fajr','بعد الظهر':'After Dhuhr','بعد العصر':'After Asr','بعد المغرب':'After Maghrib','بعد العشاء':'After Isha',
+'استخدم مكاني الحالي':'Use my current location','رجّع الدمام':'Reset to Dammam','المدينة:':'City:','بنحدد مكانك…':'Locating you…',
+'اتحدثت أوقات الصلاة على مكانك':'Prayer times updated to your location','ما قدرناش نحدد مكانك. جرّب تاني':"Couldn't locate you. Try again",
+'المتصفح مش بيدعم تحديد الموقع':'Your browser does not support geolocation','رجّعنا أوقات الصلاة على الدمام':'Prayer times reset to Dammam',
+'أوقات الصلاة بتتحسب على جهازك حسب موقعك، ومفيش حاجة بتتبعت. وضع رمضان بيظبط اقتراح وقت التمرين والتنبيهات.':'Prayer times are computed on your device from your location; nothing is sent anywhere. Ramadan mode adjusts workout-time suggestions and reminders.',
+'الصلاة الجاية: الفجر بكرة':'Next prayer: Fajr tomorrow','موعد تمرينك: بعد المغرب (اقتراح رمضان)':'Your workout time: after Maghrib (Ramadan suggestion)',
+'🌙 وضع رمضان شغال: الأفضل تتمرن بعد الإفطار بساعة أو قبل السحور، وخلّي المية أولوية بين الإفطار والسحور.':'🌙 Ramadan mode is on: best to train an hour after iftar or before suhoor, and make water a priority between iftar and suhoor.',
 'خلّصت التمرين':'Workout done','عاش يا بطل!':'Beast mode!','تمرين النهاردة متسجّل':"Today's workout is logged.",
 'خد نفسك… المجموعة الجاية جاية':'Catch your breath… next set is coming','شرح الحركة':'How to do it',
 'كجم':'kg','عدّة':'reps','دقيقة':'min','يوم راحة':'Rest day',
@@ -133,6 +142,9 @@ var D={
 'عنوان قصير':'Short title','كرّر أكل':'Repeat the food of','أكلة':'dishes','الهدف 8 أكواب':'Goal: 8 cups'
 };
 var RULES=[
+[/^الصلاة الجاية: (.+) (.+)$/,function(m){return 'Next prayer: '+(D[m[1]]||m[1])+' '+m[2];}],
+[/^موعد تمرينك: (.+)$/,function(m){return 'Your workout time: '+(D[m[1]]||m[1]);}],
+[/^مكاني \((.+)\)$/,function(m){return 'My location ('+m[1]+')';}],
 [/^(\d+) مجموعة$/,function(m){return m[1]+' sets';}],
 [/^المجموع: (\d+) مجموعة مكتملة$/,function(m){return 'Total: '+m[1]+' completed sets';}],
 [/^اتضاف على خطة (.+)$/,function(m){return 'Added to plan '+(D[m[1]]||m[1]);}],
