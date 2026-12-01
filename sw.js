@@ -1,8 +1,8 @@
 /* Wa Uddu service worker: network-first for pages, cache-first for static assets. */
-const C='wa-v46';
+const C='wastore-v1';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.indexOf('wastore-')===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){ }
