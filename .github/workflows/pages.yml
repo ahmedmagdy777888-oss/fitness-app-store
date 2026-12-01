@@ -24,6 +24,7 @@ jobs:
             base64 -d icons/$n.b64 > _site/$n.png
           done
           cat icons/icon-512.b64a icons/icon-512.b64b | base64 -d > _site/icon-512.png
+          base64 -d icons/icon-512-maskable.b64 > _site/icon-512-maskable.png
           ls -la _site
       - uses: actions/configure-pages@v5
       - name: Package site (tar, includes .well-known)
