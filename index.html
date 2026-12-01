@@ -1198,12 +1198,12 @@ function applyProposal(i){const r=S.review;if(!r||!r.proposals[i])return;const c
 function ignoreProposal(i){const r=S.review;if(!r)return;r.ignored[i]=true;putSettings();renderReview()}
 
 /* ---------- Pro entitlement (Lemon Squeezy, subscriptions) ---------- */
-const PRO_URLS={monthly:'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_fiP6MwPNDpoyfrO7kW2EGWKjW26v43Egxh9mJ3HHWDE/redirect',yearly:'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_a7CzHn9kNir3CUvithxDdvWY63TSUPyI1KOU72DmMI2/redirect'}; /* Polar SANDBOX links: swap for live links at activation */
+const PRO_URLS={}; /* store build: paid tier removed, everything free */
 function proUrl(u){try{const id=window.p2GetUid&&window.p2GetUid();return id?u+'?reference_id='+encodeURIComponent(id):u}catch(e){return u}}
 const FREE_BC_PER_DAY=5;
 function entRow(){try{return (window.p2Ent&&window.p2Ent())||null}catch(e){return null}}
-function isPro(){const e=entRow();if(!e)return false;if(e.status==='active'||e.status==='on_trial')return true;if(e.status==='cancelled'&&e.current_period_end&&new Date(e.current_period_end).getTime()>Date.now())return true;return false}
-function openProSheet(why){const s=$('#sheet');
+function isPro(){return true;const e=entRow();if(!e)return false;if(e.status==='active'||e.status==='on_trial')return true;if(e.status==='cancelled'&&e.current_period_end&&new Date(e.current_period_end).getTime()>Date.now())return true;return false}
+function openProSheet(why){return;const s=$('#sheet');
   const head=why==='barcode'?'خلّصت سكانات الباركود المجانية النهاردة ('+FREE_BC_PER_DAY+' في اليوم). مع برو السكان مفتوح.':(why==='ai'?'المراجعة الأسبوعية الذكية من مميزات برو.':'كل اللي في التطبيق الأساسي مجاني دايماً. برو بيزوّد:');
   const feats='<ul style="margin:10px 18px 0;font-size:14px;line-height:2"><li>سكان باركود بلا حدود</li><li>مراجعة أسبوعية ذكية لأرقامك</li><li>إحصائيات متقدمة وسجل كامل (جاي)</li><li>تلخيصات المدرب الذكي أول بأول</li></ul>';
   const btns=(PRO_URLS.monthly||PRO_URLS.yearly)
@@ -1212,7 +1212,7 @@ function openProSheet(why){const s=$('#sheet');
   s.innerHTML=`<h2>وأعدّوا برو</h2><p class="note" style="margin-top:4px">${head}</p>${feats}${btns}<p class="note" style="margin-top:10px">الدفع آمن عن طريق بوابة دفع مستقلة، والاشتراك بيشتغل على حسابك تلقائي أول ما يتم. تقدر تلغي في أي وقت.</p><button class="btn btn-ghost btn-wide" id="closeSheet" style="margin-top:10px">تمام</button>`;
   $('#sheet').hidden=false;
 }
-function renderProState(){const w=$('#proWrap');if(!w)return;const e=entRow();
+function renderProState(){const w=$('#proWrap');if(!w)return;w.innerHTML='';return;const e=entRow();
   if(isPro()){const end=e.current_period_end?new Date(e.current_period_end).toLocaleDateString('ar-EG'):'';w.innerHTML=`<div class="card"><div class="spread"><span>اشتراكك: <b>برو</b></span><span class="lbl">${e.status==='cancelled'?'بينتهي':'بيتجدد'} ${esc(end)}</span></div></div>`;return}
   if(e){w.innerHTML=`<div class="card"><p class="note">اشتراك برو السابق خلص. جدّد من هنا لما بوابة الدفع تفتح.</p><button class="btn btn-acc btn-wide" id="proGo" style="margin-top:8px">جدّد برو</button></div>`;return}
   w.innerHTML=`<div class="card"><div class="spread"><span>خطتك: <b>مجانية</b></span><button class="btn btn-ghost" id="proGo">برو ⭐</button></div><p class="note" style="margin-top:6px">برو: سكان بلا حدود، مراجعة أسبوعية ذكية، وإحصائيات متقدمة. الأساسيات مجانية دايماً.</p></div>`;
