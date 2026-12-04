@@ -454,6 +454,7 @@ const HAND_J=['ha','hl','hr'];
 const IMG={"incline": [9, 220, 218], "pulldown": [9, 156, 220], "csrow": [9, 220, 210], "lateral": [9, 186, 220], "pushdown": [9, 131, 220], "curl": [9, 85, 220], "facepull": [9, 199, 220], "chestpress": [9, 185, 220], "cablerow": [9, 220, 204], "hammer": [9, 78, 220], "extrot": [9, 150, 220], "legpress": [9, 220, 187], "rdl": [9, 118, 220], "legcurl": [9, 220, 157], "lunge": [9, 168, 220], "calf": [9, 74, 220], "plank": [9, 220, 87], "squat": [9, 86, 220], "hipthrust": [9, 220, 172], "legext": [9, 220, 212], "kneeraise": [9, 142, 220], "walk": [9, 207, 220]};
 const CLIPURL={};
 function clipURL(exid){
+  if(exid==='cvz_tread'||exid==='cvi_tread')exid='cardio';
   if(CLIPURL[exid])return CLIPURL[exid];
   try{
     if(localStorage.getItem('wa_sex')==='female')return null;
@@ -807,7 +808,7 @@ function renderTrain(){
     const done=all.every(x=>x.d);const last=lastFor(id,todayK);const sug=suggestFor(id);
     const el=document.createElement('div');el.className='ex'+(done?' done':'');
     el.innerHTML=`<div class="ex-head"><button class="ex-anim" data-how="${id}" aria-label="شرح ${esc(e.n)}"></button><div style="min-width:0"><h3>${idx+1}. ${esc(e.n)}</h3><div class="meta num">${e.cardio?e.r:e.s+' × '+e.r}${e.rest?' · راحة '+e.rest+' ث':''}</div>${e.custom?`<button class="sdel" style="position:static;display:inline-grid;margin-inline-start:6px" aria-label="شيل التمرين من الخطة" data-uncus="${id}">×</button>`:''}${sug?`<div class="last num">${sug.up?'💪 ':'💡 '}${esc(sug.txt)}</div>`:(last?`<div class="last num">آخر مرة: ${last.w} كجم × ${esc(last.r||'')}</div>`:'')}<button class="how" data-how="${id}">شرح الحركة</button></div></div><div class="sets"></div>`;
-    el.querySelector('.ex-anim').appendChild(e.noanim?noAnim():mkAnim(e.a,id));
+    el.querySelector('.ex-anim').appendChild(e.noanim&&!clipURL(id)?noAnim(e.n):mkAnim(e.a,id));
     const box=el.querySelector('.sets');
     all.forEach((st,i)=>{
       const r=document.createElement('div');r.className='set'+(st.d?' isdone':'');
@@ -838,7 +839,7 @@ $('#tAdd').onclick=()=>{tEnd+=15000;upd()};
 function openHow(id){
   const e=EX[id];const s=$('#sheetIn');
   s.innerHTML=`<div class="big"></div><h2>${esc(e.n)}</h2><span class="tag">${esc(e.m)}</span><span class="tag num">${e.cardio?e.r:e.s+' × '+e.r}</span>${prLine(id)?`<span class="tag num" style="color:var(--acc2,#c9a227)">🏆 ${esc(prLine(id))}</span>`:''}<h3 style="font-size:18px;margin-top:14px">الأداء الصح</h3><ul>${e.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="font-size:18px;margin-top:10px;color:var(--warn)">ابعد عن</h3><ul>${e.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.k?`<div class="quote" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start;color:var(--warn)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span style="color:var(--fg)">${esc(e.k)}</span></div>`:''}<button class="btn btn-ghost btn-wide" style="margin-top:14px" id="closeSheet">تمام</button>`;
-  s.querySelector('.big').appendChild(e.noanim?noAnim():mkAnim(e.a,id));$('#sheet').hidden=false;
+  s.querySelector('.big').appendChild(e.noanim&&!clipURL(id)?noAnim(e.n):mkAnim(e.a,id));$('#sheet').hidden=false;
 }
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.id==='closeSheet'){$('#sheet').hidden=true;stopScan()}});
 
@@ -1410,7 +1411,7 @@ document.addEventListener('change',ev=>{if(ev.target.id==='pushTime'){SET.pushTi
 document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset.ex&&el.dataset.f)setField(el.dataset.ex,+el.dataset.i,el.dataset.f,el.value)});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.dataset&&el.dataset.ex&&(el.dataset.f==='w'||el.dataset.f==='r')){const st=day(todayK).sets?.[el.dataset.ex]?.[+el.dataset.i];if(st&&st.d&&st.w!==''&&!EX[el.dataset.ex].cardio&&recordPR(el.dataset.ex,st.w,st.r)){try{navigator.vibrate?.([80,60,80])}catch(e){}toast('رقم قياسي جديد يا بطل! '+st.w+' كجم × '+st.r)}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
-function noAnim(){const sv=document.createElementNS(svgNS,'svg');sv.setAttribute('viewBox','0 0 200 160');sv.setAttribute('aria-hidden','true');sv.innerHTML='<g stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"><path d="M70 80h60M60 62v36M45 70v20M140 62v36M155 70v20"/></g>';return sv}
+function noAnim(name){const sv=document.createElementNS(svgNS,'svg');sv.setAttribute('viewBox','0 0 200 160');sv.setAttribute('aria-hidden','true');sv.innerHTML='<g stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none" opacity=".45" transform="translate(0,-14) translate(100 70) scale(.8) translate(-100 -80)"><path d="M70 80h60M60 62v36M45 70v20M140 62v36M155 70v20"/></g>';if(name){const t=document.createElementNS(svgNS,'text');t.setAttribute('x','100');t.setAttribute('y','128');t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');t.setAttribute('opacity','.75');t.setAttribute('font-size','13');t.setAttribute('font-weight','700');let n=String(name);if(n.length>26)n=n.slice(0,25)+'…';t.textContent=n;sv.appendChild(t)}return sv}
 /* personal program drives the Train tab and the Today card: PLANS, SCHED and EX are rebuilt from it */
 function useProgram(pr,EXC,HCUE){try{
   if(!pr||!pr.days||!pr.days.length)return;
